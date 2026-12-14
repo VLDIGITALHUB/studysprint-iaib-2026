@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StudySprint — Plan Smart. Learn Better. Grow Faster.</title>
+    <meta
+      name="description"
+      content="Plan Smart. Learn Better. Grow Faster. Track focused study sessions, analyze subject confidence, and hit your weekly academic goals."
+    />
+    <meta property="og:title" content="StudySprint — Student Productivity Dashboard" />
+    <meta
+      property="og:description"
+      content="Plan Smart. Learn Better. Grow Faster. Track focused study sessions, analyze subject confidence, and hit your weekly academic goals."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var desc = Object.getOwnPropertyDescriptor(window, 'fetch');
+          if (
+            (!desc || (desc.get && !desc.set && desc.configurable)) &&
+            typeof window.fetch === 'function'
+          ) {
+            Object.defineProperty(window, 'fetch', {
+              value: window.fetch.bind(window),
+              writable: true,
+              enumerable: true,
+              configurable: true,
+            });
+          }
+        } catch (_) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[#070B14] text-slate-100 antialiased selection:bg-blue-500/30 selection:text-cyan-200">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

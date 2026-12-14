@@ -1,0 +1,6 @@
+{
+  "name": "StudySprint",
+  "description": "Plan Smart. Learn Better. Grow Faster. A modern student productivity and study analytics dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
