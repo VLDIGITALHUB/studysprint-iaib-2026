@@ -192,4 +192,3 @@ Because StudySprint has no backend dependency, `dist/` can be deployed directly 
   - `vite` & `@vitejs/plugin-react` (build tooling)
   - `typescript` (static type checking)
   - `Google Fonts` (`Plus Jakarta Sans`, `DM Sans`, `JetBrains Mono` loaded via stylesheet in `index.html`)
-  - *Note*: `package.json` includes template packages (`@google/genai`, `express`, `dotenv`, `motion`) inherited from the starter template, none of which are imported or required by StudySprint at runtime.
