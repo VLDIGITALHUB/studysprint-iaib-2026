@@ -2,6 +2,7 @@ import {
   addDaysISO,
   createInitialSessions,
   createInitialWeeklyPlan,
+  isValidLocalISODate,
   WEEKDAY_OPTIONS,
 } from '../data/sampleStudyData';
 import {
@@ -10,6 +11,8 @@ import {
   WeekdayKey,
   WeeklyPlanItem,
 } from '../types/study';
+
+export { isValidLocalISODate };
 
 export const STORAGE_KEYS = {
   SESSIONS: 'studysprint.sessions.v1',
@@ -31,17 +34,18 @@ export interface SessionInputValidationResult {
   };
 }
 
-const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const POSITIVE_INT_RE = /^\d+$/;
 
-export function isValidLocalISODate(value: string): boolean {
-  if (!ISO_DATE_RE.test(value)) return false;
-  const [y, m, d] = value.split('-').map(Number);
-  const dt = new Date(y, m - 1, d);
-  return (
-    dt.getFullYear() === y &&
-    dt.getMonth() === m - 1 &&
-    dt.getDate() === d
-  );
+function parsePositiveIntegerMinutes(rawInput: string | number): number | null {
+  if (typeof rawInput === 'number') {
+    if (!Number.isInteger(rawInput) || rawInput < 1) return null;
+    return rawInput;
+  }
+  const trimmed = String(rawInput ?? '').trim();
+  if (!POSITIVE_INT_RE.test(trimmed)) return null;
+  const parsed = Number(trimmed);
+  if (!Number.isInteger(parsed) || parsed < 1) return null;
+  return parsed;
 }
 
 export function validateSessionInput(input: {
@@ -54,7 +58,7 @@ export function validateSessionInput(input: {
   const date = String(input.date ?? '').trim();
   const subject = String(input.subject ?? '').trim();
   const topic = String(input.topic ?? '').trim();
-  const rawDuration = Number(input.durationMinutes);
+  const parsedDuration = parsePositiveIntegerMinutes(input.durationMinutes);
   const rawConfidence = Number(input.confidence);
 
   if (!date || !isValidLocalISODate(date)) {
@@ -66,13 +70,13 @@ export function validateSessionInput(input: {
   if (!topic) {
     return { valid: false, error: 'Please enter the topic you studied.' };
   }
-  if (!Number.isFinite(rawDuration) || rawDuration < 1) {
+  if (parsedDuration === null) {
     return {
       valid: false,
-      error: 'Study duration must be a positive number (at least 1 minute).',
+      error: 'Study duration must be a positive whole number of minutes (at least 1).',
     };
   }
-  if (rawDuration > 1440) {
+  if (parsedDuration > 1440) {
     return {
       valid: false,
       error: 'Single study session duration cannot exceed 1440 minutes (24 hours).',
@@ -95,7 +99,7 @@ export function validateSessionInput(input: {
       date,
       subject,
       topic,
-      durationMinutes: Math.round(rawDuration),
+      durationMinutes: parsedDuration,
       confidence: rawConfidence as 1 | 2 | 3 | 4 | 5,
     },
   };
@@ -114,8 +118,9 @@ function isValidStoredSession(item: unknown): item is StudySession {
     typeof s.topic === 'string' &&
     s.topic.trim().length > 0 &&
     typeof s.durationMinutes === 'number' &&
-    Number.isFinite(s.durationMinutes) &&
-    s.durationMinutes > 0 &&
+    Number.isInteger(s.durationMinutes) &&
+    s.durationMinutes >= 1 &&
+    s.durationMinutes <= 1440 &&
     typeof s.confidence === 'number' &&
     Number.isInteger(s.confidence) &&
     s.confidence >= 1 &&
@@ -296,7 +301,7 @@ export function validatePlanItemInput(input: {
   const day = String(input.day ?? '').trim();
   const subject = String(input.subject ?? '').trim();
   const topic = String(input.topic ?? '').trim();
-  const rawMinutes = Number(input.plannedMinutes);
+  const parsedMinutes = parsePositiveIntegerMinutes(input.plannedMinutes);
 
   if (!VALID_WEEKDAYS.has(day)) {
     return { valid: false, error: 'Please select a valid day of the week.' };
@@ -307,13 +312,13 @@ export function validatePlanItemInput(input: {
   if (!topic) {
     return { valid: false, error: 'Please enter a planned topic or task.' };
   }
-  if (!Number.isFinite(rawMinutes) || rawMinutes < 1) {
+  if (parsedMinutes === null) {
     return {
       valid: false,
-      error: 'Planned duration must be at least 1 minute.',
+      error: 'Planned duration must be a positive whole number of minutes (at least 1).',
     };
   }
-  if (rawMinutes > 1440) {
+  if (parsedMinutes > 1440) {
     return {
       valid: false,
       error: 'Single planned block cannot exceed 1440 minutes (24 hours).',
@@ -326,7 +331,7 @@ export function validatePlanItemInput(input: {
       day: day as WeekdayKey,
       subject,
       topic,
-      plannedMinutes: Math.round(rawMinutes),
+      plannedMinutes: parsedMinutes,
     },
   };
 }
@@ -344,7 +349,7 @@ function isValidStoredPlanItem(item: unknown): item is WeeklyPlanItem {
     typeof p.topic === 'string' &&
     p.topic.trim().length > 0 &&
     typeof p.plannedMinutes === 'number' &&
-    Number.isFinite(p.plannedMinutes) &&
+    Number.isInteger(p.plannedMinutes) &&
     p.plannedMinutes >= 1 &&
     p.plannedMinutes <= 1440 &&
     typeof p.completed === 'boolean' &&

@@ -1,5 +1,5 @@
 import { ArrowRight, CheckCircle2, Clock3, PlusCircle } from 'lucide-react';
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import {
   formatDisplayDate,
   formatLocalDateISO,
@@ -45,6 +45,7 @@ export function StudyTrackerView({
   const [confidence, setConfidence] = useState<1 | 2 | 3 | 4 | 5>(4);
   const [errorMsg, setErrorMsg] = useState<string>('');
   const [savedNotice, setSavedNotice] = useState<string>('');
+  const lastSubmittedRef = useRef<{ key: string; at: number } | null>(null);
 
   useEffect(() => {
     if (prefillSubject) {
@@ -67,6 +68,7 @@ export function StudyTrackerView({
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
+    setSavedNotice('');
 
     const validation = validateSessionInput({
       date,
@@ -81,13 +83,39 @@ export function StudyTrackerView({
       return;
     }
 
+    const norm = validation.normalized;
+    const fingerprint = `${norm.date}|${norm.subject.toLowerCase()}|${norm.topic.toLowerCase()}|${norm.durationMinutes}|${norm.confidence}`;
+    const now = Date.now();
+
+    const recentlySubmittedLocally =
+      lastSubmittedRef.current !== null &&
+      lastSubmittedRef.current.key === fingerprint &&
+      now - lastSubmittedRef.current.at < 10_000;
+
+    const recentlySavedInList = sessions.some(
+      (s) =>
+        !s.isSample &&
+        now - s.createdAt < 10_000 &&
+        `${s.date}|${s.subject.toLowerCase()}|${s.topic.toLowerCase()}|${s.durationMinutes}|${s.confidence}` ===
+          fingerprint
+    );
+
+    if (recentlySubmittedLocally || recentlySavedInList) {
+      setErrorMsg(
+        'This identical study session was just saved. Update a field or wait a few seconds before submitting again.'
+      );
+      return;
+    }
+
+    lastSubmittedRef.current = { key: fingerprint, at: now };
+
     onAddSession({
-      ...validation.normalized,
+      ...norm,
       isSample: false,
     });
 
     setSavedNotice(
-      `Saved ${validation.normalized.durationMinutes} min session on "${validation.normalized.topic}" (${validation.normalized.subject}).`
+      `Saved ${norm.durationMinutes} min session on "${norm.topic}" (${norm.subject}).`
     );
     setTopic('');
   };
@@ -224,7 +252,7 @@ export function StudyTrackerView({
               >
                 Duration (minutes)
               </label>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <input
                   id="tracker-duration"
                   type="number"

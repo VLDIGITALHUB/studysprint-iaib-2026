@@ -80,6 +80,19 @@ export function createInitialWeeklyPlan(now = Date.now()): WeeklyPlanItem[] {
   ];
 }
 
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+export function isValidLocalISODate(value: string): boolean {
+  if (!ISO_DATE_RE.test(value)) return false;
+  const [y, m, d] = value.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  return (
+    dt.getFullYear() === y &&
+    dt.getMonth() === m - 1 &&
+    dt.getDate() === d
+  );
+}
+
 export function formatLocalDateISO(date: Date): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -99,6 +112,7 @@ export function parseISODateLocal(isoDate: string): Date {
 }
 
 export function formatDisplayDate(isoDate: string): string {
+  if (!isValidLocalISODate(isoDate)) return isoDate;
   const date = parseISODateLocal(isoDate);
   return date.toLocaleDateString('en-US', {
     month: 'short',
@@ -108,12 +122,111 @@ export function formatDisplayDate(isoDate: string): string {
 }
 
 export function getStartOfCurrentWeek(today: Date): Date {
-  // Monday as start of sprint week
+  // Monday as start of calendar week
   const d = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   const dayOfWeek = d.getDay(); // 0=Sun, 1=Mon ... 6=Sat
   const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
   d.setDate(d.getDate() + diffToMonday);
   return d;
+}
+
+/**
+ * IAIB Weekly Window Definition: the last 7 calendar days including today ([today - 6, today]).
+ */
+export function getLast7DaysRange(today = new Date()): {
+  startISO: string;
+  endISO: string;
+} {
+  return {
+    startISO: addDaysISO(today, -6),
+    endISO: addDaysISO(today, 0),
+  };
+}
+
+export interface WeeklyGoalStats {
+  goalHours: number;
+  goalTargetMinutes: number;
+  completedMinutes: number;
+  completedHours: number;
+  remainingMinutes: number;
+  remainingHours: number;
+  surplusMinutes: number;
+  surplusHours: number;
+  progressPct: number;
+  isGoalMet: boolean;
+}
+
+export function calculateWeeklyGoalStats(
+  weeklyCompletedMinutes: number,
+  weeklyGoalHours: number
+): WeeklyGoalStats {
+  const goalHours = Math.max(1, Math.round(weeklyGoalHours));
+  const goalTargetMinutes = goalHours * 60;
+  const completedMinutes = Math.max(0, Math.round(weeklyCompletedMinutes));
+  const remainingMinutes = Math.max(0, goalTargetMinutes - completedMinutes);
+  const surplusMinutes = Math.max(0, completedMinutes - goalTargetMinutes);
+  const completedHours = Number((completedMinutes / 60).toFixed(1));
+  const remainingHours = Number((remainingMinutes / 60).toFixed(1));
+  const surplusHours = Number((surplusMinutes / 60).toFixed(1));
+  const isGoalMet = completedMinutes >= goalTargetMinutes;
+
+  const progressPct =
+    completedMinutes === 0
+      ? 0
+      : isGoalMet
+      ? 100
+      : Math.min(99, Math.round((completedMinutes / goalTargetMinutes) * 100));
+
+  return {
+    goalHours,
+    goalTargetMinutes,
+    completedMinutes,
+    completedHours,
+    remainingMinutes,
+    remainingHours,
+    surplusMinutes,
+    surplusHours,
+    progressPct,
+    isGoalMet,
+  };
+}
+
+export interface WeakestSubjectsAnalysis {
+  minConfidence: number | null;
+  weakestSubjects: SubjectSummary[];
+  isTie: boolean;
+  hasInsufficientComparison: boolean;
+}
+
+export function getWeakestSubjectsAnalysis(
+  subjectSummaries: SubjectSummary[]
+): WeakestSubjectsAnalysis {
+  const studied = subjectSummaries.filter((s) => s.sessionCount > 0);
+  if (studied.length === 0) {
+    return {
+      minConfidence: null,
+      weakestSubjects: [],
+      isTie: false,
+      hasInsufficientComparison: true,
+    };
+  }
+
+  const minConfidence = Math.min(...studied.map((s) => s.avgConfidence));
+  const weakestSubjects = studied
+    .filter((s) => s.avgConfidence === minConfidence)
+    .sort((a, b) => {
+      if (a.totalMinutes !== b.totalMinutes) {
+        return a.totalMinutes - b.totalMinutes;
+      }
+      return a.sessionCount - b.sessionCount;
+    });
+
+  return {
+    minConfidence,
+    weakestSubjects,
+    isTie: weakestSubjects.length > 1,
+    hasInsufficientComparison: studied.length < 2,
+  };
 }
 
 export function createInitialSessions(today = new Date()): StudySession[] {
@@ -289,31 +402,38 @@ export function calculateStreak(sessions: StudySession[], today = new Date()): n
   return streak;
 }
 
+const WEEKDAY_SHORTS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
+const WEEKDAY_FULLS = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+] as const;
+
+/**
+ * Builds the 7 daily buckets for the rolling 7-day window ending on today ([today - 6 .. today]).
+ */
 export function buildWeeklyActivity(
   sessions: StudySession[],
   today = new Date()
 ): DailyActivityPoint[] {
-  const weekStart = getStartOfCurrentWeek(today);
   const todayISO = formatLocalDateISO(today);
-  const dayShorts = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  const dayFulls = [
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday',
-    'Sunday',
-  ];
 
-  return dayShorts.map((dayShort, idx) => {
-    const iso = addDaysISO(weekStart, idx);
+  return Array.from({ length: 7 }, (_, idx) => {
+    const offset = idx - 6; // -6, -5, -4, -3, -2, -1, 0
+    const iso = addDaysISO(today, offset);
+    const localDate = parseISODateLocal(iso);
+    const dow = localDate.getDay();
     const matching = sessions.filter((s) => s.date === iso);
     const minutes = matching.reduce((acc, item) => acc + item.durationMinutes, 0);
+
     return {
       date: iso,
-      dayShort,
-      dayFull: dayFulls[idx],
+      dayShort: WEEKDAY_SHORTS[dow],
+      dayFull: WEEKDAY_FULLS[dow],
       hours: Number((minutes / 60).toFixed(2)),
       minutes,
       sessions: matching.length,
@@ -387,84 +507,157 @@ export function buildSubjectSummaries(
 export function buildSmartAlerts(
   sessions: StudySession[],
   subjectSummaries: SubjectSummary[],
-  weeklyCompletedHours: number,
+  weeklyCompletedMinutes: number,
   weeklyGoalHours: number,
-  streak: number
+  streak: number,
+  examInfo?: { examName?: string; examDate?: string },
+  today = new Date()
 ): SmartAlert[] {
   const alerts: SmartAlert[] = [];
+  const goalStats = calculateWeeklyGoalStats(
+    weeklyCompletedMinutes,
+    weeklyGoalHours
+  );
+
+  // Date-based exam proximity alert (when an exam date is configured)
+  const addExamDateAlert = () => {
+    const rawExamDate = examInfo?.examDate?.trim() ?? '';
+    if (!rawExamDate || !isValidLocalISODate(rawExamDate)) return;
+    const todayMidnight = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate()
+    ).getTime();
+    const daysUntil = Math.round(
+      (parseISODateLocal(rawExamDate).getTime() - todayMidnight) /
+        (1000 * 60 * 60 * 24)
+    );
+    const labelName = examInfo?.examName?.trim() || 'Upcoming Exam';
+    if (daysUntil === 0) {
+      alerts.push({
+        id: `alert-exam-date-${rawExamDate}`,
+        category: 'revision',
+        title: `Exam day today: ${labelName}`,
+        description: `Scheduled for ${formatDisplayDate(
+          rawExamDate
+        )}. Do a calm, concise formula and key-concept review.`,
+        metricLabel: 'Today',
+        timestampLabel: 'Exam schedule',
+        actionLabel: 'Log Review',
+      });
+    } else if (daysUntil > 0 && daysUntil <= 30) {
+      alerts.push({
+        id: `alert-exam-date-${rawExamDate}`,
+        category: daysUntil <= 7 ? 'shortfall' : 'revision',
+        title: `${daysUntil} ${daysUntil === 1 ? 'day' : 'days'} until ${labelName}`,
+        description: `Exam date is ${formatDisplayDate(
+          rawExamDate
+        )}. Allocate focused practice sprints toward lower-confidence subjects ahead of the deadline.`,
+        metricLabel: formatDisplayDate(rawExamDate),
+        timestampLabel: 'Exam schedule',
+        actionLabel: 'Log Session',
+      });
+    }
+  };
 
   if (sessions.length === 0) {
     alerts.push({
       id: 'alert-empty-starter',
       category: 'neglected',
       title: 'No study sessions recorded yet',
-      description: `Log your first focused session to activate subject spacing alerts and track progress toward your ${weeklyGoalHours}-hour weekly goal.`,
+      description: `Log your first focused session to activate subject spacing alerts and track progress toward your ${goalStats.goalHours}-hour (${goalStats.goalTargetMinutes} min) weekly goal.`,
       metricLabel: '0 sessions',
       timestampLabel: 'Getting started',
       subject: SUBJECT_OPTIONS[0],
       actionLabel: 'Log Session',
     });
 
-    if (weeklyGoalHours > 0) {
-      alerts.push({
-        id: 'alert-goal-shortfall',
-        category: 'shortfall',
-        title: `${weeklyGoalHours.toFixed(1)} hrs remaining to hit weekly goal`,
-        description: `You have 0.0 of ${weeklyGoalHours} target hours completed this week. Start with a 45-minute block to build early momentum.`,
-        metricLabel: '0% complete',
-        timestampLabel: 'Weekly pace',
-        actionLabel: 'Log Session',
-      });
-    }
+    alerts.push({
+      id: 'alert-goal-shortfall',
+      category: 'shortfall',
+      title: `${goalStats.goalHours.toFixed(1)} hrs (${goalStats.goalTargetMinutes} min) remaining to hit weekly goal`,
+      description: `You have 0 of ${goalStats.goalTargetMinutes} target minutes completed over the last 7 days. Start with a 45-minute block to build early momentum.`,
+      metricLabel: '0% complete',
+      timestampLabel: 'Weekly pace',
+      actionLabel: 'Log Session',
+    });
+
+    addExamDateAlert();
     return alerts;
   }
 
-  // 1. Neglected subject reminders (not studied in the last 3 days or 0 sessions)
-  const neglected = subjectSummaries.filter(
-    (s) => s.daysSinceLastStudied === null || s.daysSinceLastStudied >= 3
-  );
-  for (const item of neglected) {
+  // 1. Neglected subject reminders: studied subjects not studied in 3+ days first, then unstarted subjects
+  const staleStudied = subjectSummaries
+    .filter(
+      (s) => s.daysSinceLastStudied !== null && s.daysSinceLastStudied >= 3
+    )
+    .sort((a, b) => (b.daysSinceLastStudied ?? 0) - (a.daysSinceLastStudied ?? 0));
+
+  for (const item of staleStudied) {
     alerts.push({
       id: `alert-neglected-${item.subject}`,
       category: 'neglected',
-      title:
-        item.daysSinceLastStudied === null
-          ? `${item.subject} has not been studied yet`
-          : `${item.subject} not studied in ${item.daysSinceLastStudied} days`,
-      description:
-        item.daysSinceLastStudied === null
-          ? `No study sessions logged yet for ${item.subject}. Add a 45-minute starter block to build momentum.`
-          : `It has been ${item.daysSinceLastStudied} days since your last ${item.subject} session (${formatDisplayDate(
-              item.lastStudiedDate!
-            )}). Short spacing gaps protect long-term retention.`,
-      metricLabel:
-        item.daysSinceLastStudied === null
-          ? '0 sessions logged'
-          : `${item.daysSinceLastStudied} days ago`,
+      title: `${item.subject} not studied in ${item.daysSinceLastStudied} days`,
+      description: `It has been ${item.daysSinceLastStudied} days since your last ${item.subject} session (${formatDisplayDate(
+        item.lastStudiedDate!
+      )}). Short spacing gaps protect long-term retention.`,
+      metricLabel: `${item.daysSinceLastStudied} days ago`,
       timestampLabel: '3-day spacing rule',
       subject: item.subject,
       actionLabel: 'Log Session',
     });
   }
 
-  // 2. Weekly goal shortfall alert
-  const remaining = Math.max(0, Number((weeklyGoalHours - weeklyCompletedHours).toFixed(1)));
-  if (remaining > 0) {
-    const remainingMinutes = Math.round(remaining * 60);
+  const unstarted = subjectSummaries.filter((s) => s.daysSinceLastStudied === null);
+  for (const item of unstarted) {
     alerts.push({
-      id: 'alert-goal-shortfall',
-      category: 'shortfall',
-      title: `${remaining} hrs (${remainingMinutes} min) remaining to hit weekly goal`,
-      description: `You have completed ${weeklyCompletedHours.toFixed(
-        1
-      )} of ${weeklyGoalHours} target hours this week. You need ${remaining} more hours to reach your target.`,
-      metricLabel: `${Math.round((weeklyCompletedHours / Math.max(1, weeklyGoalHours)) * 100)}% complete`,
-      timestampLabel: 'Weekly pace',
+      id: `alert-neglected-${item.subject}`,
+      category: 'neglected',
+      title: `${item.subject} has not been studied yet`,
+      description: `No study sessions logged yet for ${item.subject}. Add a 45-minute starter block to build momentum.`,
+      metricLabel: '0 sessions logged',
+      timestampLabel: '3-day spacing rule',
+      subject: item.subject,
       actionLabel: 'Log Session',
     });
   }
 
-  // 3. Revision reminders (low confidence sessions <= 2)
+  // 2. Weekly goal shortfall OR achieved alert (exact minute calculation over last 7 days)
+  if (goalStats.remainingMinutes > 0) {
+    alerts.push({
+      id: 'alert-goal-shortfall',
+      category: 'shortfall',
+      title: `${goalStats.remainingHours.toFixed(1)} hrs (${goalStats.remainingMinutes} min) remaining to hit weekly goal`,
+      description: `You have completed ${goalStats.completedHours.toFixed(1)} of ${goalStats.goalHours} target hours (${goalStats.completedMinutes} / ${goalStats.goalTargetMinutes} min) in the last 7 days. You need ${goalStats.remainingMinutes} more minutes to reach your target.`,
+      metricLabel: `${goalStats.progressPct}% complete`,
+      timestampLabel: 'Weekly pace',
+      actionLabel: 'Log Session',
+    });
+  } else {
+    alerts.push({
+      id: 'alert-achievement-goal',
+      category: 'achievement',
+      title:
+        goalStats.surplusMinutes > 0
+          ? `Weekly study goal exceeded by ${goalStats.surplusHours.toFixed(1)} hrs`
+          : 'Weekly study sprint goal achieved',
+      description:
+        goalStats.surplusMinutes > 0
+          ? `Outstanding execution — you logged ${goalStats.completedMinutes} minutes (${goalStats.completedHours.toFixed(
+              1
+            )} hrs) against your ${goalStats.goalTargetMinutes}-minute (${goalStats.goalHours} hr) weekly goal.`
+          : `Outstanding execution — you reached ${goalStats.completedHours.toFixed(
+              1
+            )} hrs (${goalStats.completedMinutes} min) against your ${goalStats.goalHours} hr weekly target.`,
+      metricLabel: '100% target met',
+      timestampLabel: 'Goal complete',
+    });
+  }
+
+  // 3. Date-based exam schedule alert
+  addExamDateAlert();
+
+  // 4. Revision reminders (low confidence sessions <= 2)
   const lowConfidenceSessions = [...sessions]
     .filter((s) => s.confidence <= 2)
     .sort((a, b) => {
@@ -489,7 +682,7 @@ export function buildSmartAlerts(
     });
   }
 
-  // 4. Positive achievement notifications
+  // 5. Positive achievement notifications
   if (streak >= 5) {
     alerts.push({
       id: 'alert-achievement-streak',
@@ -498,19 +691,6 @@ export function buildSmartAlerts(
       description: `Consistent daily study habits beat last-minute cramming. You have maintained uninterrupted focus across ${streak} consecutive days.`,
       metricLabel: `${streak} days straight`,
       timestampLabel: 'Milestone reached',
-    });
-  }
-
-  if (remaining === 0 && weeklyGoalHours > 0) {
-    alerts.push({
-      id: 'alert-achievement-goal',
-      category: 'achievement',
-      title: 'Weekly study sprint goal achieved',
-      description: `Outstanding execution — you reached ${weeklyCompletedHours.toFixed(
-        1
-      )} hrs against your ${weeklyGoalHours} hr weekly target.`,
-      metricLabel: '100% target met',
-      timestampLabel: 'Goal complete',
     });
   }
 

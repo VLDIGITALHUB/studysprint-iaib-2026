@@ -83,10 +83,10 @@ export function TopHeader({
           )}
           <div className="hidden md:block text-left leading-tight">
             <div className="text-sm font-medium text-slate-900 whitespace-nowrap">
-              Maya Chen
+              Student Workspace
             </div>
             <div className="text-[11px] text-slate-600 whitespace-nowrap">
-              B.S. Computer Science
+              Sample Profile · Local Save
             </div>
           </div>
         </button>

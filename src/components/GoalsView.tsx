@@ -8,12 +8,18 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { useState } from 'react';
-import { formatLocalDateISO, parseISODateLocal } from '../data/sampleStudyData';
+import {
+  calculateWeeklyGoalStats,
+  formatLocalDateISO,
+  isValidLocalISODate,
+  parseISODateLocal,
+} from '../data/sampleStudyData';
 import { DailyActivityPoint, NavPage } from '../types/study';
 
 interface GoalsViewProps {
   weeklyGoalHours: number;
   onChangeWeeklyGoal: (hours: number) => void;
+  weeklyCompletedMinutes: number;
   weeklyCompletedHours: number;
   weeklyActivity: DailyActivityPoint[];
   examName: string;
@@ -27,7 +33,7 @@ const GOAL_PRESETS = [15, 20, 25, 30, 35];
 export function GoalsView({
   weeklyGoalHours,
   onChangeWeeklyGoal,
-  weeklyCompletedHours,
+  weeklyCompletedMinutes,
   weeklyActivity,
   examName,
   examDate,
@@ -36,10 +42,13 @@ export function GoalsView({
 }: GoalsViewProps) {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
-  const completed = Number(weeklyCompletedHours.toFixed(1));
-  const remaining = Math.max(0, Number((weeklyGoalHours - completed).toFixed(1)));
-  const rawPct = (completed / Math.max(1, weeklyGoalHours)) * 100;
-  const clampedPct = Math.min(100, Math.round(rawPct));
+  const goalStats = calculateWeeklyGoalStats(
+    weeklyCompletedMinutes,
+    weeklyGoalHours
+  );
+  const completed = goalStats.completedHours;
+  const remaining = goalStats.remainingHours;
+  const clampedPct = goalStats.progressPct;
 
   // Circular SVG Ring Math
   const radius = 84;
@@ -48,14 +57,14 @@ export function GoalsView({
 
   // Dynamic motivational message
   const motivationalCopy = (() => {
-    if (completed >= weeklyGoalHours) {
-      const surplus = Number((completed - weeklyGoalHours).toFixed(1));
+    if (goalStats.isGoalMet) {
+      const surplus = goalStats.surplusHours;
       return {
         headline: 'Weekly sprint target achieved',
         message:
           surplus > 0
-            ? `You surpassed your ${weeklyGoalHours}-hour goal by ${surplus} hours. Great consistency — use extra sessions for light spaced repetition.`
-            : `You hit your exact ${weeklyGoalHours}-hour weekly target. Lock in your gains with a calm review block.`,
+            ? `You surpassed your ${weeklyGoalHours}-hour goal by ${surplus} hrs (${goalStats.surplusMinutes} min). Great consistency — use extra sessions for light spaced repetition.`
+            : `You hit your exact ${weeklyGoalHours}-hour (${goalStats.goalTargetMinutes} min) weekly target. Lock in your gains with a calm review block.`,
         tone: 'text-emerald-700',
       };
     }
@@ -171,17 +180,26 @@ export function GoalsView({
               <div className="mt-1 font-mono text-base font-semibold text-slate-900 tabular-nums">
                 {weeklyGoalHours}h
               </div>
+              <div className="text-[11px] font-mono text-slate-500 tabular-nums">
+                {goalStats.goalTargetMinutes} min
+              </div>
             </div>
             <div>
               <div className="text-xs text-slate-600">Completed</div>
               <div className="mt-1 font-mono text-base font-semibold text-slate-900 tabular-nums">
                 {completed.toFixed(1)}h
               </div>
+              <div className="text-[11px] font-mono text-slate-500 tabular-nums">
+                {goalStats.completedMinutes} min
+              </div>
             </div>
             <div>
               <div className="text-xs text-slate-600">Remaining</div>
               <div className="mt-1 font-mono text-base font-semibold text-slate-900 tabular-nums">
                 {remaining.toFixed(1)}h
+              </div>
+              <div className="text-[11px] font-mono text-slate-500 tabular-nums">
+                {goalStats.remainingMinutes} min
               </div>
             </div>
           </div>
@@ -278,7 +296,7 @@ export function GoalsView({
           <div className="rounded-2xl liquid-glass-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1.5">
               <div className={`inline-flex items-center gap-2 text-xs font-semibold ${motivationalCopy.tone}`}>
-                {completed >= weeklyGoalHours ? (
+                {goalStats.isGoalMet ? (
                   <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
                 ) : (
                   <Sparkles className="w-4 h-4 text-blue-600" aria-hidden="true" />
@@ -309,7 +327,7 @@ export function GoalsView({
               Weekly Progress Trajectory
             </h3>
             <p className="mt-1 text-xs text-slate-600">
-              Cumulative study hours completed vs ideal daily pace line ({weeklyGoalHours}h target)
+              Cumulative study hours over the last 7 days vs ideal daily pace line ({weeklyGoalHours}h target)
             </p>
           </div>
 
@@ -474,12 +492,13 @@ export function GoalsView({
             today.getMonth(),
             today.getDate()
           ).getTime();
-          const daysUntilExam = examDate
-            ? Math.round(
-                (parseISODateLocal(examDate).getTime() - todayMidnight) /
-                  (1000 * 60 * 60 * 24)
-              )
-            : null;
+          const daysUntilExam =
+            examDate && isValidLocalISODate(examDate)
+              ? Math.round(
+                  (parseISODateLocal(examDate).getTime() - todayMidnight) /
+                    (1000 * 60 * 60 * 24)
+                )
+              : null;
 
           return (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">

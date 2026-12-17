@@ -10,7 +10,7 @@ import { FormEvent, useEffect, useMemo, useState } from 'react';
 import {
   formatDisplayDate,
   formatLocalDateISO,
-  getStartOfCurrentWeek,
+  getLast7DaysRange,
   getSubjectColor,
   SUBJECT_OPTIONS,
 } from '../data/sampleStudyData';
@@ -59,10 +59,8 @@ export function HistoryView({
   const [editError, setEditError] = useState('');
 
   const todayISO = useMemo(() => formatLocalDateISO(new Date()), []);
-  const weekStartISO = useMemo(
-    () => formatLocalDateISO(getStartOfCurrentWeek(new Date())),
-    []
-  );
+  const last7Range = useMemo(() => getLast7DaysRange(new Date()), []);
+  const isInvalidDateRange = Boolean(fromDate && toDate && fromDate > toDate);
 
   // Include any custom subjects logged by the user in the filter dropdown
   const availableSubjects = useMemo(() => {
@@ -98,7 +96,10 @@ export function HistoryView({
         if (dateMode === 'today' && session.date !== todayISO) {
           return false;
         }
-        if (dateMode === 'week' && session.date < weekStartISO) {
+        if (
+          dateMode === 'week' &&
+          (session.date < last7Range.startISO || session.date > last7Range.endISO)
+        ) {
           return false;
         }
         if (dateMode === 'range') {
@@ -120,7 +121,7 @@ export function HistoryView({
     fromDate,
     toDate,
     todayISO,
-    weekStartISO,
+    last7Range,
   ]);
 
   const matchingMinutes = filteredSessions.reduce(
@@ -306,7 +307,7 @@ export function HistoryView({
               {(
                 [
                   { id: 'all', label: 'All Dates' },
-                  { id: 'week', label: 'This Week' },
+                  { id: 'week', label: 'Last 7 Days' },
                   { id: 'today', label: 'Today' },
                 ] as const
               ).map((tab) => {
@@ -378,6 +379,11 @@ export function HistoryView({
             )}
           </div>
         </div>
+        {isInvalidDateRange && (
+          <p role="alert" className="text-xs text-amber-700 font-medium">
+            Start date is after end date — swap dates or click Clear filters to view sessions.
+          </p>
+        )}
       </section>
 
       {/* Workspace Data Management Row */}
@@ -753,6 +759,7 @@ export function HistoryView({
                     type="number"
                     min={1}
                     max={1440}
+                    step={1}
                     value={editDuration}
                     onChange={(e) => {
                       setEditDuration(e.target.value);

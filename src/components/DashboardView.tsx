@@ -14,9 +14,11 @@ import {
   Timer,
   TrendingUp,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
+  calculateWeeklyGoalStats,
   formatLocalDateISO,
+  getWeakestSubjectsAnalysis,
   SUBJECT_OPTIONS,
 } from '../data/sampleStudyData';
 import {
@@ -31,6 +33,7 @@ interface DashboardViewProps {
   sessions: StudySession[];
   weeklyActivity: DailyActivityPoint[];
   subjectSummaries: SubjectSummary[];
+  weeklyCompletedMinutes: number;
   weeklyCompletedHours: number;
   weeklyGoalHours: number;
   streak: number;
@@ -47,6 +50,7 @@ export function DashboardView({
   sessions,
   weeklyActivity,
   subjectSummaries,
+  weeklyCompletedMinutes,
   weeklyCompletedHours,
   weeklyGoalHours,
   streak,
@@ -59,18 +63,12 @@ export function DashboardView({
   const [hoveredDay, setHoveredDay] = useState<string | null>(null);
   const [chartMetric, setChartMetric] = useState<'hours' | 'sessions'>('hours');
   const [hoveredSubject, setHoveredSubject] = useState<string | null>(null);
+  const lastSprintSaveAtRef = useRef<number>(0);
 
-  // Interactive Hero Sprint Timer state
+  // Interactive Hero Sprint Timer state + tie-aware weakest subject analysis
   const studiedSubjects = subjectSummaries.filter((s) => s.sessionCount > 0);
-  const weakestSubject =
-    studiedSubjects.length > 0
-      ? [...studiedSubjects].sort((a, b) => {
-          if (a.avgConfidence !== b.avgConfidence) {
-            return a.avgConfidence - b.avgConfidence;
-          }
-          return a.totalMinutes - b.totalMinutes;
-        })[0]
-      : null;
+  const weakestAnalysis = getWeakestSubjectsAnalysis(subjectSummaries);
+  const weakestSubject = weakestAnalysis.weakestSubjects[0] ?? null;
 
   const timerPresetMin = timerPresetMinutes;
   const [secondsLeft, setSecondsLeft] = useState<number>(timerPresetMinutes * 60);
@@ -123,12 +121,18 @@ export function DashboardView({
   };
 
   const handleSaveSprint = () => {
+    const now = Date.now();
+    if (now - lastSprintSaveAtRef.current < 3000) {
+      setSprintSavedMsg('Sprint already saved just now');
+      return;
+    }
     const elapsedSeconds = timerPresetMin * 60 - secondsLeft;
     const elapsedMin =
       elapsedSeconds >= 60
         ? Math.round(elapsedSeconds / 60)
         : timerPresetMin;
 
+    lastSprintSaveAtRef.current = now;
     onAddQuickSession({
       date: formatLocalDateISO(new Date()),
       subject: timerSubject,
@@ -150,20 +154,19 @@ export function DashboardView({
   const timerMinsDisplay = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
   const timerSecsDisplay = String(secondsLeft % 60).padStart(2, '0');
 
-  // Core KPI Calculations
+  // Core KPI Calculations (exact integer minute arithmetic)
   const totalMinutes = sessions.reduce((acc, s) => acc + s.durationMinutes, 0);
   const totalHours = (totalMinutes / 60).toFixed(1);
   const avgSessionMinutes =
     sessions.length > 0 ? Math.round(totalMinutes / sessions.length) : 0;
 
-  const goalPercentage = Math.min(
-    100,
-    Math.round((weeklyCompletedHours / Math.max(1, weeklyGoalHours)) * 100)
+  const goalStats = calculateWeeklyGoalStats(
+    weeklyCompletedMinutes,
+    weeklyGoalHours
   );
-  const remainingGoalHours = Math.max(
-    0,
-    Number((weeklyGoalHours - weeklyCompletedHours).toFixed(1))
-  );
+  const goalPercentage = goalStats.progressPct;
+  const remainingGoalHours = goalStats.remainingHours;
+  const remainingGoalMinutes = goalStats.remainingMinutes;
 
   // Avg confidence overall
   const overallAvgConfidence =
@@ -235,17 +238,21 @@ export function DashboardView({
   }> = [];
   if (weakestSubject) {
     recommendations.push({
-      title: `Prioritize ${weakestSubject.subject}`,
-      detail: `Average confidence is ${weakestSubject.avgConfidence}/5. Schedule a 45-minute active recall block today.`,
+      title: weakestAnalysis.isTie
+        ? `Prioritize ${weakestAnalysis.weakestSubjects.map((s) => s.subject).slice(0, 2).join(' & ')}`
+        : `Prioritize ${weakestSubject.subject}`,
+      detail: weakestAnalysis.isTie
+        ? `${weakestAnalysis.weakestSubjects.length} subjects are tied at ${weakestSubject.avgConfidence}/5 confidence. Schedule a 45-minute active recall block today.`
+        : `Average confidence is ${weakestSubject.avgConfidence}/5. Schedule a 45-minute active recall block today.`,
       subject: weakestSubject.subject,
     });
   }
-  if (remainingGoalHours > 0) {
+  if (remainingGoalMinutes > 0) {
     recommendations.push({
-      title: `Close your ${remainingGoalHours} hr weekly gap`,
+      title: `Close your ${remainingGoalHours} hr (${remainingGoalMinutes} min) weekly gap`,
       detail: `Split into ${Math.max(
         1,
-        Math.ceil(remainingGoalHours / 1.25)
+        Math.ceil(remainingGoalMinutes / 75)
       )} focused 75-minute sprints to cross ${weeklyGoalHours} hrs cleanly.`,
     });
   } else {
@@ -667,7 +674,7 @@ export function DashboardView({
           <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
             <div>
               <h3 className="font-display text-base font-semibold text-slate-900">
-                Weekly Study Activity
+                Weekly Study Activity (Last 7 Days)
               </h3>
               <p className="mt-1 text-xs text-slate-600">
                 {chartMetric === 'hours'
@@ -1056,11 +1063,13 @@ export function DashboardView({
               <div className="flex items-center justify-between gap-2 mb-3">
                 <span className="inline-flex items-center gap-2 text-xs font-medium text-amber-700">
                   <AlertTriangle className="w-4 h-4" aria-hidden="true" />
-                  Weakest Subject
+                  {weakestAnalysis.isTie ? 'Lowest Confidence (Tie)' : 'Weakest Subject'}
                 </span>
                 {weakestSubject && (
                   <span className="text-xs font-mono tabular-nums text-slate-600">
-                    {weakestSubject.avgConfidence.toFixed(1)} / 5 confidence
+                    {weakestAnalysis.isTie
+                      ? `${weakestAnalysis.weakestSubjects.length} tied · ${weakestSubject.avgConfidence.toFixed(1)}/5`
+                      : `${weakestSubject.avgConfidence.toFixed(1)} / 5 confidence`}
                   </span>
                 )}
               </div>
@@ -1068,18 +1077,33 @@ export function DashboardView({
               {weakestSubject ? (
                 <>
                   <h4 className="font-display text-lg font-semibold text-slate-900">
-                    {weakestSubject.subject}
+                    {weakestAnalysis.isTie
+                      ? weakestAnalysis.weakestSubjects.map((s) => s.subject).join(' & ')
+                      : weakestSubject.subject}
                   </h4>
                   <p className="mt-1.5 text-sm text-slate-700 leading-relaxed">
-                    Lowest confidence across {weakestSubject.sessionCount} logged{' '}
-                    {weakestSubject.sessionCount === 1 ? 'session' : 'sessions'} (
-                    {weakestSubject.totalHours.toFixed(1)} hrs total). Focused problem sets
-                    will lift retention fastest here.
+                    {weakestAnalysis.isTie
+                      ? `${weakestAnalysis.weakestSubjects.length} subjects are tied at ${weakestSubject.avgConfidence.toFixed(
+                          1
+                        )}/5 avg confidence. Focusing on ${weakestSubject.subject} (${weakestSubject.totalHours.toFixed(
+                          1
+                        )} hrs logged) is recommended next.`
+                      : weakestAnalysis.hasInsufficientComparison
+                      ? `Only 1 subject logged so far (${weakestSubject.avgConfidence.toFixed(
+                          1
+                        )}/5 across ${weakestSubject.sessionCount} ${
+                          weakestSubject.sessionCount === 1 ? 'session' : 'sessions'
+                        }). Log another subject to compare strengths.`
+                      : `Lowest confidence across ${weakestSubject.sessionCount} logged ${
+                          weakestSubject.sessionCount === 1 ? 'session' : 'sessions'
+                        } (${weakestSubject.totalHours.toFixed(
+                          1
+                        )} hrs total). Focused problem sets will lift retention fastest here.`}
                   </p>
                 </>
               ) : (
                 <p className="text-sm text-slate-700">
-                  Log your first study session to identify weaker subjects.
+                  No study data yet — log your first study session to evaluate subject confidence.
                 </p>
               )}
             </div>
@@ -1097,7 +1121,7 @@ export function DashboardView({
                   onClick={() => onQuickLogSession(weakestSubject.subject)}
                   className="text-xs font-semibold text-slate-800 hover:text-blue-600 inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
                 >
-                  Practice now
+                  Practice {weakestAnalysis.isTie ? weakestSubject.subject.split(' ')[0] : 'now'}
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               </div>
@@ -1182,8 +1206,8 @@ export function DashboardView({
                   </span>
                 </div>
                 <span className="text-xs font-mono tabular-nums text-slate-600">
-                  {remainingGoalHours > 0
-                    ? `${remainingGoalHours}h remaining`
+                  {remainingGoalMinutes > 0
+                    ? `${remainingGoalMinutes} min remaining`
                     : 'Target reached'}
                 </span>
               </div>
@@ -1196,10 +1220,8 @@ export function DashboardView({
               </div>
 
               <p className="mt-3 text-sm text-slate-700">
-                {remainingGoalHours > 0
-                  ? `Complete ${(remainingGoalHours * 60).toFixed(
-                      0
-                    )} more minutes to stay on schedule for your weekly sprint.`
+                {remainingGoalMinutes > 0
+                  ? `Complete ${remainingGoalMinutes} more minutes (${remainingGoalHours} hrs) to reach your ${goalStats.goalTargetMinutes}-minute weekly target.`
                   : 'You have met your weekly hour target. Keep protecting your streak.'}
               </p>
             </div>

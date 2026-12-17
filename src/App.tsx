@@ -97,12 +97,14 @@ export default function App() {
     [sessions]
   );
 
-  const weeklyCompletedHours = useMemo(
-    () =>
-      Number(
-        weeklyActivity.reduce((acc, day) => acc + day.hours, 0).toFixed(1)
-      ),
+  const weeklyCompletedMinutes = useMemo(
+    () => weeklyActivity.reduce((acc, day) => acc + day.minutes, 0),
     [weeklyActivity]
+  );
+
+  const weeklyCompletedHours = useMemo(
+    () => Number((weeklyCompletedMinutes / 60).toFixed(1)),
+    [weeklyCompletedMinutes]
   );
 
   const subjectSummaries = useMemo(
@@ -117,11 +119,23 @@ export default function App() {
       buildSmartAlerts(
         sessions,
         subjectSummaries,
-        weeklyCompletedHours,
+        weeklyCompletedMinutes,
         weeklyGoalHours,
-        streak
+        streak,
+        {
+          examName: preferences.examName,
+          examDate: preferences.examDate,
+        }
       ),
-    [sessions, subjectSummaries, weeklyCompletedHours, weeklyGoalHours, streak]
+    [
+      sessions,
+      subjectSummaries,
+      weeklyCompletedMinutes,
+      weeklyGoalHours,
+      streak,
+      preferences.examName,
+      preferences.examDate,
+    ]
   );
 
   const activeAlertCount = useMemo(
@@ -266,6 +280,7 @@ export default function App() {
               sessions={sessions}
               weeklyActivity={weeklyActivity}
               subjectSummaries={subjectSummaries}
+              weeklyCompletedMinutes={weeklyCompletedMinutes}
               weeklyCompletedHours={weeklyCompletedHours}
               weeklyGoalHours={weeklyGoalHours}
               streak={streak}
@@ -309,6 +324,7 @@ export default function App() {
             <GoalsView
               weeklyGoalHours={weeklyGoalHours}
               onChangeWeeklyGoal={setWeeklyGoalHours}
+              weeklyCompletedMinutes={weeklyCompletedMinutes}
               weeklyCompletedHours={weeklyCompletedHours}
               weeklyActivity={weeklyActivity}
               examName={preferences.examName}
