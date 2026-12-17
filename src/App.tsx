@@ -219,7 +219,27 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#070B14] text-slate-100 flex">
+    <div
+      className="relative min-h-screen text-slate-900 flex overflow-x-clip"
+      style={{
+        background:
+          'linear-gradient(135deg, #DCEAFE 0%, #E7F4FC 32%, #DEF7F2 66%, #FBF0E4 100%)',
+      }}
+    >
+      {/* Noticeable Light Gradient Backdrop for White Transparent Blur */}
+      <div
+        className="pointer-events-none fixed inset-0 overflow-hidden"
+        aria-hidden="true"
+      >
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(920px 640px at 8% 8%, rgba(125, 185, 255, 0.40), transparent 60%), radial-gradient(880px 600px at 90% 10%, rgba(110, 225, 210, 0.30), transparent 58%), radial-gradient(900px 620px at 80% 88%, rgba(253, 206, 168, 0.34), transparent 60%), radial-gradient(840px 580px at 14% 88%, rgba(147, 197, 253, 0.34), transparent 60%)',
+          }}
+        />
+      </div>
+
       {/* Left Sidebar Navigation (Desktop) & Drawer (Mobile) */}
       <Sidebar
         activePage={activePage}
@@ -233,7 +253,7 @@ export default function App() {
       />
 
       {/* Main Content Shell */}
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div className="relative z-10 flex-1 min-w-0 flex flex-col">
         <TopHeader
           activePage={activePage}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}

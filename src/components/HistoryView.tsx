@@ -195,13 +195,13 @@ export function HistoryView({
   return (
     <div className="space-y-6">
       {/* Filter & Search Bar */}
-      <section className="rounded-xl bg-[#0D1424] border border-slate-800/80 p-5 sm:p-6 space-y-4">
+      <section className="rounded-2xl liquid-glass-card p-5 sm:p-6 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
           {/* Search by topic */}
           <div className="md:col-span-5">
             <label
               htmlFor="history-search"
-              className="block text-[10px] font-medium text-slate-400 mb-1"
+              className="block text-[10px] font-medium text-slate-600 mb-1"
             >
               Topic search
             </label>
@@ -216,14 +216,14 @@ export function HistoryView({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search by topic..."
-                className="w-full h-10 pl-10 pr-9 rounded-lg bg-[#070B14] border border-slate-800 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
+                className="w-full h-10 pl-10 pr-9 rounded-xl liquid-glass-input text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-blue-500/20 transition-colors"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
                   aria-label="Clear search"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-slate-200 cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-slate-900 cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -235,7 +235,7 @@ export function HistoryView({
           <div className="md:col-span-3">
             <label
               htmlFor="history-subject-filter"
-              className="block text-[10px] font-medium text-slate-400 mb-1"
+              className="block text-[10px] font-medium text-slate-600 mb-1"
             >
               Subject
             </label>
@@ -243,13 +243,13 @@ export function HistoryView({
               id="history-subject-filter"
               value={subjectFilter}
               onChange={(e) => setSubjectFilter(e.target.value)}
-              className="w-full h-10 px-3.5 rounded-lg bg-[#070B14] border border-slate-800 text-sm text-slate-100 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
+              className="w-full h-10 px-3.5 rounded-xl liquid-glass-input text-sm text-slate-900 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-blue-500/20 transition-colors"
             >
-              <option value="all" className="bg-[#0D1424]">
+              <option value="all" className="bg-white text-slate-900">
                 All Subjects
               </option>
               {availableSubjects.map((subj) => (
-                <option key={subj} value={subj} className="bg-[#0D1424]">
+                <option key={subj} value={subj} className="bg-white text-slate-900">
                   {subj}
                 </option>
               ))}
@@ -261,7 +261,7 @@ export function HistoryView({
             <div className="relative">
               <label
                 htmlFor="history-date-from"
-                className="block text-[10px] font-medium text-slate-400 mb-1"
+                className="block text-[10px] font-medium text-slate-600 mb-1"
               >
                 From date
               </label>
@@ -274,13 +274,13 @@ export function HistoryView({
                   setFromDate(val);
                   setDateMode(val || toDate ? 'range' : 'all');
                 }}
-                className="w-full h-10 px-2.5 rounded-lg bg-[#070B14] border border-slate-800 text-xs text-slate-100 font-mono tabular-nums focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
+                className="w-full h-10 px-2.5 rounded-xl liquid-glass-input text-xs text-slate-900 font-mono tabular-nums focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-blue-500/20 transition-colors"
               />
             </div>
             <div className="relative">
               <label
                 htmlFor="history-date-to"
-                className="block text-[10px] font-medium text-slate-400 mb-1"
+                className="block text-[10px] font-medium text-slate-600 mb-1"
               >
                 To date
               </label>
@@ -293,16 +293,16 @@ export function HistoryView({
                   setToDate(val);
                   setDateMode(fromDate || val ? 'range' : 'all');
                 }}
-                className="w-full h-10 px-2.5 rounded-lg bg-[#070B14] border border-slate-800 text-xs text-slate-100 font-mono tabular-nums focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
+                className="w-full h-10 px-2.5 rounded-xl liquid-glass-input text-xs text-slate-900 font-mono tabular-nums focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-blue-500/20 transition-colors"
               />
             </div>
           </div>
         </div>
 
         {/* Quick Date Range & Origin Controls + Result Count */}
-        <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-slate-800/70">
+        <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-slate-900/[0.08]">
           <div className="flex flex-wrap items-center gap-3">
-            <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#070B14] border border-slate-800">
+            <div className="inline-flex items-center gap-1 p-1 rounded-xl liquid-glass-segment">
               {(
                 [
                   { id: 'all', label: 'All Dates' },
@@ -320,10 +320,10 @@ export function HistoryView({
                       setFromDate('');
                       setToDate('');
                     }}
-                    className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                       active
-                        ? 'bg-blue-600/20 text-cyan-300 border border-blue-500/30'
-                        : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                        ? 'bg-white/95 text-slate-900 border border-white shadow-[0_2px_6px_-2px_rgba(15,23,42,0.12)] font-semibold'
+                        : 'text-slate-600 hover:text-slate-900 border border-transparent hover:bg-white/50'
                     }`}
                   >
                     {tab.label}
@@ -332,7 +332,7 @@ export function HistoryView({
               })}
             </div>
 
-            <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#070B14] border border-slate-800">
+            <div className="inline-flex items-center gap-1 p-1 rounded-xl liquid-glass-segment">
               {(
                 [
                   { id: 'all', label: 'All Records' },
@@ -346,10 +346,10 @@ export function HistoryView({
                     key={tab.id}
                     type="button"
                     onClick={() => setOriginFilter(tab.id)}
-                    className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                    className={`px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                       active
-                        ? 'bg-violet-600/20 text-violet-300 border border-violet-500/35'
-                        : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                        ? 'bg-white/95 text-slate-900 border border-white shadow-[0_2px_6px_-2px_rgba(15,23,42,0.12)] font-semibold'
+                        : 'text-slate-600 hover:text-slate-900 border border-transparent hover:bg-white/50'
                     }`}
                   >
                     {tab.label}
@@ -359,18 +359,18 @@ export function HistoryView({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400 font-mono tabular-nums">
+          <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600 font-mono tabular-nums">
             <span>
               {filteredSessions.length}{' '}
               {filteredSessions.length === 1 ? 'session' : 'sessions'}{' '}
-              <span className="text-slate-600 mx-1">·</span>{' '}
+              <span className="text-slate-400 mx-1">·</span>{' '}
               {(matchingMinutes / 60).toFixed(1)} hrs total
             </span>
             {hasActiveFilters && (
               <button
                 type="button"
                 onClick={resetFilters}
-                className="inline-flex items-center gap-1 text-blue-400 hover:text-cyan-300 font-sans font-medium cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1 text-slate-800 hover:text-blue-600 font-sans font-medium cursor-pointer whitespace-nowrap"
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                 Clear filters
@@ -381,22 +381,22 @@ export function HistoryView({
       </section>
 
       {/* Workspace Data Management Row */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-1 text-xs text-slate-400">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-1 text-xs text-slate-600">
         <span>
           Showing newest sessions first{' '}
-          <span className="text-slate-600 mx-1">·</span> Persisted locally in your browser
+          <span className="text-slate-400 mx-1">·</span> Persisted locally in your browser
         </span>
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={onResetDemoData}
-            className="text-slate-400 hover:text-cyan-300 font-medium transition-colors cursor-pointer whitespace-nowrap"
+            className="text-slate-600 hover:text-slate-950 font-medium transition-colors cursor-pointer whitespace-nowrap"
           >
             Reset demo data
           </button>
           {sessions.length > 0 && (
             <>
-              <span className="text-slate-700" aria-hidden="true">
+              <span className="text-slate-400" aria-hidden="true">
                 ·
               </span>
               {confirmClearAll ? (
@@ -408,14 +408,14 @@ export function HistoryView({
                       setConfirmDeleteId(null);
                       setConfirmClearAll(false);
                     }}
-                    className="text-rose-400 hover:text-rose-300 font-semibold cursor-pointer"
+                    className="text-rose-600 hover:text-rose-700 font-semibold cursor-pointer"
                   >
                     Confirm clear all
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmClearAll(false)}
-                    className="text-slate-400 hover:text-slate-200 cursor-pointer"
+                    className="text-slate-600 hover:text-slate-900 cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -424,7 +424,7 @@ export function HistoryView({
                 <button
                   type="button"
                   onClick={() => setConfirmClearAll(true)}
-                  className="text-slate-400 hover:text-rose-400 font-medium transition-colors cursor-pointer whitespace-nowrap"
+                  className="text-slate-600 hover:text-rose-600 font-medium transition-colors cursor-pointer whitespace-nowrap"
                 >
                   Clear all records
                 </button>
@@ -435,15 +435,15 @@ export function HistoryView({
       </div>
 
       {/* Study Session List / Table */}
-      <section className="rounded-xl bg-[#0D1424] border border-slate-800/80 overflow-hidden">
+      <section className="rounded-2xl liquid-glass-card overflow-hidden">
         {filteredSessions.length === 0 ? (
           <div className="px-6 py-16 text-center max-w-md mx-auto">
-            <h3 className="font-display text-base font-semibold text-slate-100">
+            <h3 className="font-display text-base font-semibold text-slate-900">
               {sessions.length === 0
                 ? 'Your study history is empty'
                 : 'No matching study sessions'}
             </h3>
-            <p className="mt-2 text-sm text-slate-400">
+            <p className="mt-2 text-sm text-slate-600">
               {sessions.length === 0
                 ? 'Log your first focused study session or restore the sample dataset to explore analytics.'
                 : 'Try clearing your topic search or adjusting the subject and date range filters.'}
@@ -454,7 +454,7 @@ export function HistoryView({
                   <button
                     type="button"
                     onClick={() => onNavigate('tracker')}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl liquid-glass-btn-primary text-white text-sm font-semibold cursor-pointer whitespace-nowrap"
                   >
                     <Plus className="w-4 h-4" aria-hidden="true" />
                     Log Study Session
@@ -462,7 +462,7 @@ export function HistoryView({
                   <button
                     type="button"
                     onClick={onResetDemoData}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-slate-700 hover:border-cyan-500/50 text-slate-200 text-sm font-medium transition-colors cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl liquid-glass-segment hover:bg-white/80 text-slate-800 text-sm font-medium transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <RotateCcw className="w-4 h-4" aria-hidden="true" />
                     Load Demo Data
@@ -472,7 +472,7 @@ export function HistoryView({
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-700 hover:border-blue-500/60 text-slate-200 text-sm font-medium transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl liquid-glass-segment hover:bg-white/80 text-slate-800 text-sm font-medium transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <RotateCcw className="w-4 h-4" aria-hidden="true" />
                   Clear Filters
@@ -486,7 +486,7 @@ export function HistoryView({
             <div className="hidden lg:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-800/80 text-xs font-medium text-slate-400">
+                  <tr className="border-b border-slate-900/[0.08] text-xs font-medium text-slate-600">
                     <th className="py-3.5 px-6">Date</th>
                     <th className="py-3.5 px-4">Subject</th>
                     <th className="py-3.5 px-4">Topic</th>
@@ -495,27 +495,27 @@ export function HistoryView({
                     <th className="py-3.5 px-6 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/60 text-sm">
+                <tbody className="divide-y divide-slate-900/[0.07] text-sm">
                   {filteredSessions.map((session) => {
                     const isDeleting = confirmDeleteId === session.id;
                     return (
                       <tr
                         key={session.id}
-                        className="hover:bg-slate-800/30 transition-colors"
+                        className="hover:bg-white/55 transition-colors"
                       >
-                        <td className="py-4 px-6 font-mono text-xs tabular-nums text-slate-400 whitespace-nowrap">
+                        <td className="py-4 px-6 font-mono text-xs tabular-nums text-slate-600 whitespace-nowrap">
                           {formatDisplayDate(session.date)}
-                          <span className="text-slate-600 mx-1.5">·</span>
+                          <span className="text-slate-400 mx-1.5">·</span>
                           <span
                             className={
-                              session.isSample ? 'text-slate-500' : 'text-cyan-400'
+                              session.isSample ? 'text-slate-500' : 'text-slate-900 font-medium'
                             }
                           >
                             {session.isSample ? 'Sample' : 'Saved'}
                           </span>
                         </td>
                         <td className="py-4 px-4 whitespace-nowrap">
-                          <span className="inline-flex items-center gap-2 font-medium text-slate-200">
+                          <span className="inline-flex items-center gap-2 font-medium text-slate-900">
                             <span
                               className="w-2 h-2 rounded-xs shrink-0"
                               style={{
@@ -526,10 +526,10 @@ export function HistoryView({
                             {session.subject}
                           </span>
                         </td>
-                        <td className="py-4 px-4 text-slate-300 max-w-md">
+                        <td className="py-4 px-4 text-slate-700 max-w-md">
                           <span className="line-clamp-1">{session.topic}</span>
                         </td>
-                        <td className="py-4 px-4 text-right font-mono text-xs tabular-nums text-slate-200 whitespace-nowrap">
+                        <td className="py-4 px-4 text-right font-mono text-xs tabular-nums text-slate-900 whitespace-nowrap">
                           {session.durationMinutes} min
                         </td>
                         <td className="py-4 px-4 text-right whitespace-nowrap">
@@ -550,14 +550,14 @@ export function HistoryView({
                                   onDeleteSession(session.id);
                                   setConfirmDeleteId(null);
                                 }}
-                                className="px-2.5 py-1 rounded-md bg-rose-600 hover:bg-rose-500 text-white text-xs font-medium cursor-pointer transition-colors"
+                                className="px-2.5 py-1 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium cursor-pointer transition-colors"
                               >
                                 Confirm
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(null)}
-                                className="px-2.5 py-1 rounded-md border border-slate-700 text-slate-300 hover:text-white text-xs font-medium cursor-pointer transition-colors"
+                                className="px-2.5 py-1 rounded-lg border border-slate-900/10 bg-white/70 hover:bg-white text-slate-700 hover:text-slate-900 text-xs font-medium cursor-pointer transition-colors"
                               >
                                 Cancel
                               </button>
@@ -568,7 +568,7 @@ export function HistoryView({
                                 type="button"
                                 onClick={() => openEditModal(session)}
                                 aria-label={`Edit session ${session.topic}`}
-                                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-cyan-300 hover:bg-slate-800/80 transition-colors cursor-pointer"
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:text-slate-950 hover:bg-white/70 transition-colors cursor-pointer"
                               >
                                 <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                                 Edit
@@ -577,7 +577,7 @@ export function HistoryView({
                                 type="button"
                                 onClick={() => setConfirmDeleteId(session.id)}
                                 aria-label={`Delete session ${session.topic}`}
-                                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-rose-700 hover:bg-rose-500/10 transition-colors cursor-pointer"
                               >
                                 <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                                 Delete
@@ -593,14 +593,14 @@ export function HistoryView({
             </div>
 
             {/* Mobile & Tablet Cards */}
-            <div className="lg:hidden divide-y divide-slate-800/70">
+            <div className="lg:hidden divide-y divide-slate-900/[0.08]">
               {filteredSessions.map((session) => {
                 const isDeleting = confirmDeleteId === session.id;
                 return (
                   <div key={session.id} className="p-5 space-y-3">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
+                        <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-600">
                           <span
                             className="w-2 h-2 rounded-xs shrink-0"
                             style={{
@@ -608,7 +608,7 @@ export function HistoryView({
                             }}
                             aria-hidden="true"
                           />
-                          <span className="font-medium text-slate-200 truncate">
+                          <span className="font-medium text-slate-900 truncate">
                             {session.subject}
                           </span>
                           <span aria-hidden="true">·</span>
@@ -618,17 +618,17 @@ export function HistoryView({
                           <span aria-hidden="true">·</span>
                           <span
                             className={
-                              session.isSample ? 'text-slate-500' : 'text-cyan-400'
+                              session.isSample ? 'text-slate-500' : 'text-slate-900 font-medium'
                             }
                           >
                             {session.isSample ? 'Sample' : 'Saved'}
                           </span>
                         </div>
-                        <h4 className="mt-1.5 text-sm font-medium text-slate-100">
+                        <h4 className="mt-1.5 text-sm font-medium text-slate-900">
                           {session.topic}
                         </h4>
                       </div>
-                      <span className="font-mono text-xs tabular-nums text-cyan-300 shrink-0">
+                      <span className="font-mono text-xs tabular-nums text-slate-900 shrink-0">
                         {session.durationMinutes}m
                       </span>
                     </div>
@@ -649,14 +649,14 @@ export function HistoryView({
                               onDeleteSession(session.id);
                               setConfirmDeleteId(null);
                             }}
-                            className="px-3 py-1.5 rounded-md bg-rose-600 hover:bg-rose-500 text-white text-xs font-medium cursor-pointer"
+                            className="px-3 py-1.5 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium cursor-pointer"
                           >
                             Confirm delete
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(null)}
-                            className="px-3 py-1.5 rounded-md border border-slate-700 text-slate-300 text-xs font-medium cursor-pointer"
+                            className="px-3 py-1.5 rounded-lg border border-slate-900/10 bg-white/70 hover:bg-white text-slate-700 text-xs font-medium cursor-pointer"
                           >
                             Cancel
                           </button>
@@ -666,7 +666,7 @@ export function HistoryView({
                           <button
                             type="button"
                             onClick={() => openEditModal(session)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-800 text-xs font-medium text-slate-200 hover:border-blue-500/50 cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/90 bg-white/60 text-xs font-medium text-slate-800 hover:bg-white cursor-pointer shadow-xs"
                           >
                             <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                             Edit
@@ -674,7 +674,7 @@ export function HistoryView({
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(session.id)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-800 text-xs font-medium text-rose-400 hover:bg-rose-500/10 cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/90 bg-white/60 text-xs font-medium text-rose-600 hover:bg-rose-500/10 cursor-pointer shadow-xs"
                           >
                             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                             Delete
@@ -699,15 +699,15 @@ export function HistoryView({
           aria-labelledby="edit-session-title"
         >
           <div
-            className="fixed inset-0 bg-black/75 backdrop-blur-xs"
+            className="fixed inset-0 bg-slate-900/25 backdrop-blur-md"
             onClick={() => setEditingSession(null)}
             aria-hidden="true"
           />
-          <div className="relative z-10 w-full max-w-lg rounded-xl bg-[#0D1424] border border-slate-800 p-6 shadow-2xl">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-800">
+          <div className="relative z-10 w-full max-w-lg rounded-2xl liquid-glass-modal p-6">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-900/[0.08]">
               <h3
                 id="edit-session-title"
-                className="font-display text-lg font-semibold text-slate-50"
+                className="font-display text-lg font-semibold text-slate-900"
               >
                 Edit Study Session
               </h3>
@@ -715,7 +715,7 @@ export function HistoryView({
                 type="button"
                 onClick={() => setEditingSession(null)}
                 aria-label="Close edit dialog"
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+                className="p-1.5 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-white/70 cursor-pointer transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -726,7 +726,7 @@ export function HistoryView({
                 <div>
                   <label
                     htmlFor="edit-date"
-                    className="block text-xs font-medium text-slate-300 mb-1.5"
+                    className="block text-xs font-medium text-slate-700 mb-1.5"
                   >
                     Date
                   </label>
@@ -738,13 +738,13 @@ export function HistoryView({
                       setEditDate(e.target.value);
                       setEditError('');
                     }}
-                    className="w-full h-10 px-3 rounded-lg bg-[#070B14] border border-slate-800 text-sm text-slate-100 font-mono tabular-nums focus:outline-none focus:border-blue-500"
+                    className="w-full h-10 px-3 rounded-xl liquid-glass-input text-sm text-slate-900 font-mono tabular-nums focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-blue-500/20 transition-colors"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="edit-duration"
-                    className="block text-xs font-medium text-slate-300 mb-1.5"
+                    className="block text-xs font-medium text-slate-700 mb-1.5"
                   >
                     Duration (minutes)
                   </label>
@@ -758,7 +758,7 @@ export function HistoryView({
                       setEditDuration(e.target.value);
                       setEditError('');
                     }}
-                    className="w-full h-10 px-3 rounded-lg bg-[#070B14] border border-slate-800 text-sm text-slate-100 font-mono tabular-nums focus:outline-none focus:border-blue-500"
+                    className="w-full h-10 px-3 rounded-xl liquid-glass-input text-sm text-slate-900 font-mono tabular-nums focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-blue-500/20 transition-colors"
                   />
                 </div>
               </div>
@@ -766,7 +766,7 @@ export function HistoryView({
               <div>
                 <label
                   htmlFor="edit-subject"
-                  className="block text-xs font-medium text-slate-300 mb-1.5"
+                  className="block text-xs font-medium text-slate-700 mb-1.5"
                 >
                   Subject
                 </label>
@@ -779,7 +779,7 @@ export function HistoryView({
                     setEditSubject(e.target.value);
                     setEditError('');
                   }}
-                  className="w-full h-10 px-3 rounded-lg bg-[#070B14] border border-slate-800 text-sm text-slate-100 focus:outline-none focus:border-blue-500"
+                  className="w-full h-10 px-3 rounded-xl liquid-glass-input text-sm text-slate-900 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-blue-500/20 transition-colors"
                 />
                 <datalist id="edit-subject-options">
                   {availableSubjects.map((subj) => (
@@ -791,7 +791,7 @@ export function HistoryView({
               <div>
                 <label
                   htmlFor="edit-topic"
-                  className="block text-xs font-medium text-slate-300 mb-1.5"
+                  className="block text-xs font-medium text-slate-700 mb-1.5"
                 >
                   Topic
                 </label>
@@ -803,12 +803,12 @@ export function HistoryView({
                     setEditTopic(e.target.value);
                     setEditError('');
                   }}
-                  className="w-full h-10 px-3 rounded-lg bg-[#070B14] border border-slate-800 text-sm text-slate-100 focus:outline-none focus:border-blue-500"
+                  className="w-full h-10 px-3 rounded-xl liquid-glass-input text-sm text-slate-900 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-blue-500/20 transition-colors"
                 />
               </div>
 
               <div>
-                <span className="block text-xs font-medium text-slate-300 mb-1.5">
+                <span className="block text-xs font-medium text-slate-700 mb-1.5">
                   Confidence Rating
                 </span>
                 <StarRating
@@ -820,22 +820,22 @@ export function HistoryView({
               </div>
 
               {editError && (
-                <p role="alert" className="text-xs text-rose-400 font-medium">
+                <p role="alert" className="text-xs text-rose-600 font-medium">
                   {editError}
                 </p>
               )}
 
-              <div className="pt-4 border-t border-slate-800 flex items-center justify-end gap-3">
+              <div className="pt-4 border-t border-slate-900/[0.08] flex items-center justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setEditingSession(null)}
-                  className="px-4 py-2 rounded-lg border border-slate-700 text-sm font-medium text-slate-300 hover:text-white cursor-pointer transition-colors"
+                  className="px-4 py-2 rounded-xl border border-slate-900/10 bg-white/70 hover:bg-white text-sm font-medium text-slate-700 hover:text-slate-950 cursor-pointer transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold cursor-pointer transition-colors"
+                  className="px-5 py-2 rounded-xl liquid-glass-btn-primary text-white text-sm font-semibold cursor-pointer"
                 >
                   Save Changes
                 </button>

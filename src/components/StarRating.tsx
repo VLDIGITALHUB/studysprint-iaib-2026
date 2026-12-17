@@ -46,15 +46,15 @@ export function StarRating({
               key={star}
               className={`${iconSizeClass} transition-colors ${
                 filled
-                  ? 'fill-amber-400 text-amber-400'
-                  : 'fill-transparent text-slate-700'
+                  ? 'fill-amber-400 text-amber-500'
+                  : 'fill-transparent text-slate-300'
               }`}
               aria-hidden="true"
             />
           );
         })}
         {showLabel && (
-          <span className="ml-1.5 text-xs font-mono tabular-nums text-slate-400">
+          <span className="ml-1.5 text-xs font-mono tabular-nums text-slate-600">
             {value}/5
           </span>
         )}
@@ -65,7 +65,7 @@ export function StarRating({
   return (
     <div className="flex flex-wrap items-center gap-3">
       <div
-        className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-[#0B1120] px-2 py-1"
+        className="inline-flex items-center gap-1 rounded-xl liquid-glass-segment px-2 py-1"
         role="radiogroup"
         aria-label="Confidence rating"
         onMouseLeave={() => setHoverValue(null)}
@@ -81,13 +81,13 @@ export function StarRating({
               aria-label={`${star} star${star > 1 ? 's' : ''} - ${CONFIDENCE_LABELS[star]}`}
               onMouseEnter={() => setHoverValue(star)}
               onClick={() => onChange?.(star)}
-              className={`${buttonPaddingClass} rounded-md transition-transform duration-150 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center`}
+              className={`${buttonPaddingClass} rounded-md transition-transform duration-150 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center`}
             >
               <Star
                 className={`${iconSizeClass} transition-colors duration-150 ${
                   filled
-                    ? 'fill-amber-400 text-amber-400'
-                    : 'fill-transparent text-slate-600 hover:text-slate-400'
+                    ? 'fill-amber-400 text-amber-500'
+                    : 'fill-transparent text-slate-300 hover:text-slate-400'
                 }`}
               />
             </button>
@@ -95,9 +95,9 @@ export function StarRating({
         })}
       </div>
       {showLabel && (
-        <span className="text-sm text-slate-300 font-medium tabular-nums">
-          {activeValue} / 5 <span className="text-slate-600 mx-1">·</span>{' '}
-          <span className="text-slate-400 font-normal">
+        <span className="text-sm text-slate-800 font-medium tabular-nums">
+          {activeValue} / 5 <span className="text-slate-400 mx-1">·</span>{' '}
+          <span className="text-slate-600 font-normal">
             {CONFIDENCE_LABELS[activeValue] ?? ''}
           </span>
         </span>

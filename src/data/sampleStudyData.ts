@@ -17,16 +17,16 @@ export const SUBJECT_OPTIONS: string[] = [
 ];
 
 export const SUBJECT_COLOR_MAP: Record<string, string> = {
-  'Algorithms & Data Structures': '#3B82F6', // Blue
-  'Operating Systems': '#F59E0B', // Amber
-  'Linear Algebra': '#8B5CF6', // Violet
-  'Database Systems': '#22D3EE', // Cyan
-  'Probability & Statistics': '#10B981', // Emerald
-  'Computer Networks': '#6366F1', // Indigo
+  'Algorithms & Data Structures': '#3B82F6', // Clean Blue
+  'Operating Systems': '#D97706', // Warm Amber
+  'Linear Algebra': '#0284C7', // Ocean Sky
+  'Database Systems': '#1E40AF', // Deep Cobalt
+  'Probability & Statistics': '#16A34A', // Natural Green
+  'Computer Networks': '#64748B', // Cool Slate
 };
 
 export function getSubjectColor(subject: string): string {
-  return SUBJECT_COLOR_MAP[subject] ?? '#60A5FA';
+  return SUBJECT_COLOR_MAP[subject] ?? '#64748B';
 }
 
 export const WEEKDAY_OPTIONS: Array<{ key: WeekdayKey; label: string }> = [

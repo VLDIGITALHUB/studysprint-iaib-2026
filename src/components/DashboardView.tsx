@@ -279,61 +279,42 @@ export function DashboardView({
   return (
     <div className="space-y-8">
       {/* Hero Command Deck */}
-      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0E172E] via-[#0B1222] to-[#131B38] border border-slate-800/90 p-6 sm:p-8 lg:p-9">
-        {/* Subtle atmospheric lighting & architectural dot grid */}
-        <div
-          className="pointer-events-none absolute inset-0 opacity-25"
-          style={{
-            backgroundImage:
-              'radial-gradient(rgba(148, 163, 184, 0.25) 1px, transparent 1px)',
-            backgroundSize: '22px 22px',
-          }}
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute -top-28 -left-20 w-80 h-80 rounded-full bg-blue-600/15 blur-3xl"
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute -bottom-28 right-1/4 w-80 h-80 rounded-full bg-violet-600/15 blur-3xl"
-          aria-hidden="true"
-        />
-
+      <section className="relative overflow-hidden rounded-3xl liquid-glass-hero p-6 sm:p-8 lg:p-9">
         <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           {/* Left Hero Column: Greeting, Summary & Primary CTA */}
           <div className="lg:col-span-7 space-y-6">
             <div>
-              <p className="text-xs font-medium text-cyan-400 tracking-wide">
+              <p className="text-xs font-medium text-slate-600 tracking-wide">
                 Daily Focus Command Center
               </p>
-              <h2 className="mt-2.5 font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-50 text-balance">
+              <h2 className="mt-2.5 font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 text-balance">
                 Good morning, Student!
               </h2>
-              <p className="mt-3 text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">
+              <p className="mt-3 text-sm sm:text-base text-slate-700 leading-relaxed max-w-xl">
                 Your learning journey starts with one focused session.
               </p>
             </div>
 
             {/* Clean Unboxed Live Sprint Readout */}
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-sm text-slate-400 tabular-nums">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-sm text-slate-600 tabular-nums">
               <span>
-                <strong className="text-slate-100 font-semibold">{streak}-day</strong>{' '}
+                <strong className="text-slate-900 font-semibold">{streak}-day</strong>{' '}
                 study streak
               </span>
-              <span className="text-slate-600" aria-hidden="true">
+              <span className="text-slate-400" aria-hidden="true">
                 ·
               </span>
               <span>
-                <strong className="text-cyan-300 font-semibold">
+                <strong className="text-slate-900 font-semibold">
                   {weeklyCompletedHours.toFixed(1)}h
                 </strong>{' '}
                 of {weeklyGoalHours}h weekly goal
               </span>
-              <span className="text-slate-600" aria-hidden="true">
+              <span className="text-slate-400" aria-hidden="true">
                 ·
               </span>
               <span>
-                <strong className="text-slate-100 font-semibold">
+                <strong className="text-slate-900 font-semibold">
                   {sessions.length > 0 ? `${overallAvgConfidence}/5` : '—'}
                 </strong>{' '}
                 {sessions.length > 0 ? 'avg confidence' : 'no ratings yet'}
@@ -345,7 +326,7 @@ export function DashboardView({
               <button
                 type="button"
                 onClick={() => onQuickLogSession()}
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-500 hover:to-violet-500 text-white text-sm font-semibold shadow-lg shadow-blue-950/50 transition-all duration-150 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl liquid-glass-btn-primary text-white text-sm font-semibold cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
               >
                 <Plus className="w-4 h-4" aria-hidden="true" />
                 Log Study Session
@@ -354,19 +335,19 @@ export function DashboardView({
               <button
                 type="button"
                 onClick={() => onNavigate('goals')}
-                className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg border border-slate-700/90 hover:border-cyan-500/50 bg-[#0B1222]/60 text-slate-200 hover:text-cyan-300 text-sm font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+                className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl liquid-glass-segment hover:bg-white/80 hover:border-white text-slate-800 hover:text-slate-950 text-sm font-medium transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
               >
-                <Target className="w-4 h-4" aria-hidden="true" />
+                <Target className="w-4 h-4 text-slate-600" aria-hidden="true" />
                 Weekly Goal ({goalPercentage}%)
               </button>
             </div>
           </div>
 
           {/* Right Hero Column: Interactive Live Sprint Focus Timer */}
-          <div className="lg:col-span-5 lg:border-l lg:border-slate-800/80 lg:pl-8 flex flex-col justify-between gap-4">
+          <div className="lg:col-span-5 lg:border-l lg:border-slate-900/[0.08] lg:pl-8 flex flex-col justify-between gap-4">
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-2 text-xs font-semibold text-slate-200">
-                <Timer className="w-4 h-4 text-cyan-400" aria-hidden="true" />
+              <span className="inline-flex items-center gap-2 text-xs font-semibold text-slate-800">
+                <Timer className="w-4 h-4 text-blue-600" aria-hidden="true" />
                 Quick Sprint Timer
               </span>
               <div className="flex items-center gap-1">
@@ -375,10 +356,10 @@ export function DashboardView({
                     key={min}
                     type="button"
                     onClick={() => handleSelectPreset(min)}
-                    className={`px-2 py-1 rounded text-xs font-mono tabular-nums transition-colors cursor-pointer ${
+                    className={`px-2 py-1 rounded-lg text-xs font-mono tabular-nums transition-colors cursor-pointer ${
                       timerPresetMin === min
-                        ? 'bg-blue-600/25 text-cyan-300 border border-blue-500/40'
-                        : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                        ? 'bg-white/90 text-slate-900 border border-white shadow-[0_2px_6px_-2px_rgba(15,23,42,0.12)] font-semibold'
+                        : 'text-slate-600 hover:text-slate-900 border border-transparent hover:bg-white/50'
                     }`}
                   >
                     {min}m
@@ -399,9 +380,8 @@ export function DashboardView({
                       x2="100%"
                       y2="100%"
                     >
-                      <stop offset="0%" stopColor="#3B82F6" />
-                      <stop offset="50%" stopColor="#8B5CF6" />
-                      <stop offset="100%" stopColor="#22D3EE" />
+                      <stop offset="0%" stopColor="#2563EB" />
+                      <stop offset="100%" stopColor="#0EA5E9" />
                     </linearGradient>
                   </defs>
                   <circle
@@ -409,7 +389,7 @@ export function DashboardView({
                     cy="64"
                     r={timerRingR}
                     fill="none"
-                    stroke="#1E293B"
+                    stroke="rgba(15, 23, 42, 0.08)"
                     strokeWidth="8"
                   />
                   <circle
@@ -426,10 +406,10 @@ export function DashboardView({
                   />
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="font-mono text-xl font-bold text-slate-50 tabular-nums tracking-tight">
+                  <span className="font-mono text-xl font-bold text-slate-900 tabular-nums tracking-tight">
                     {timerMinsDisplay}:{timerSecsDisplay}
                   </span>
-                  <span className="text-[10px] text-slate-400 mt-0.5">
+                  <span className="text-[10px] text-slate-600 mt-0.5">
                     {timerRunning ? 'Focusing' : 'Ready'}
                   </span>
                 </div>
@@ -445,7 +425,7 @@ export function DashboardView({
                     id="hero-timer-subject"
                     value={timerSubject}
                     onChange={(e) => setTimerSubject(e.target.value)}
-                    className="w-full h-9 px-2.5 rounded-lg bg-[#070B14]/80 border border-slate-800 text-xs text-slate-200 focus:outline-none focus:border-cyan-500"
+                    className="w-full h-9 px-2.5 rounded-xl liquid-glass-input text-xs text-slate-900 focus:outline-none focus:border-slate-400"
                   >
                     {Array.from(
                       new Set([
@@ -453,7 +433,7 @@ export function DashboardView({
                         ...subjectSummaries.map((s) => s.subject),
                       ])
                     ).map((subj) => (
-                      <option key={subj} value={subj} className="bg-[#0D1424]">
+                      <option key={subj} value={subj} className="bg-white text-slate-900">
                         {subj}
                       </option>
                     ))}
@@ -467,7 +447,7 @@ export function DashboardView({
                       setSprintSavedMsg('');
                       setTimerRunning((r) => !r);
                     }}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-xs font-semibold text-cyan-300 transition-colors cursor-pointer whitespace-nowrap"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl bg-white/85 hover:bg-white border border-white shadow-[0_3px_10px_-3px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,1)] text-xs font-semibold text-slate-900 transition-colors cursor-pointer whitespace-nowrap"
                   >
                     {timerRunning ? (
                       <>
@@ -486,7 +466,7 @@ export function DashboardView({
                     type="button"
                     onClick={handleResetTimer}
                     aria-label="Reset sprint timer"
-                    className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-slate-800 hover:border-slate-700 text-slate-400 hover:text-slate-100 transition-colors cursor-pointer shrink-0"
+                    className="h-9 w-9 inline-flex items-center justify-center rounded-xl liquid-glass-segment text-slate-600 hover:text-slate-900 hover:bg-white/80 transition-colors cursor-pointer shrink-0"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                   </button>
@@ -495,14 +475,14 @@ export function DashboardView({
                     type="button"
                     onClick={handleSaveSprint}
                     title="Complete and log this sprint block"
-                    className="h-9 px-3 rounded-lg border border-slate-700 hover:border-blue-500/60 text-xs font-medium text-slate-200 hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                    className="h-9 px-3 rounded-xl liquid-glass-segment text-xs font-medium text-slate-800 hover:text-slate-950 hover:bg-white/80 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                   >
                     Save
                   </button>
                 </div>
 
                 {sprintSavedMsg && (
-                  <p className="text-[11px] text-emerald-400 font-medium truncate">
+                  <p className="text-[11px] text-emerald-700 font-medium truncate">
                     {sprintSavedMsg}
                   </p>
                 )}
@@ -516,19 +496,19 @@ export function DashboardView({
       <section aria-label="Study statistics">
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
           {/* Card 1: Total Study Hours + 7-day Sparkline */}
-          <div className="rounded-xl bg-[#0D1424] border border-slate-800/80 p-5 hover:border-blue-500/40 transition-colors flex flex-col justify-between gap-3">
-            <div className="flex items-center justify-between text-slate-400">
+          <div className="rounded-2xl liquid-glass-card liquid-glass-card-3d p-5 flex flex-col justify-between gap-3">
+            <div className="flex items-center justify-between text-slate-600">
               <span className="text-xs font-medium">Total Study Hours</span>
-              <CalendarClock className="w-4 h-4 text-blue-400" aria-hidden="true" />
+              <CalendarClock className="w-4 h-4 text-slate-500" aria-hidden="true" />
             </div>
 
             <div className="flex items-end justify-between gap-3">
               <div>
-                <div className="font-display text-2xl sm:text-3xl font-bold text-slate-50 tabular-nums">
+                <div className="font-display text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums">
                   {totalHours}{' '}
-                  <span className="text-sm font-medium text-slate-400">hrs</span>
+                  <span className="text-sm font-medium text-slate-600">hrs</span>
                 </div>
-                <p className="mt-1.5 text-xs text-slate-400 tabular-nums">
+                <p className="mt-1.5 text-xs text-slate-600 tabular-nums">
                   {weeklyCompletedHours.toFixed(1)}h logged this week
                 </p>
               </div>
@@ -540,15 +520,15 @@ export function DashboardView({
               >
                 <defs>
                   <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#3B82F6" stopOpacity="0.35" />
-                    <stop offset="100%" stopColor="#3B82F6" stopOpacity="0" />
+                    <stop offset="0%" stopColor="#2563EB" stopOpacity="0.22" />
+                    <stop offset="100%" stopColor="#2563EB" stopOpacity="0" />
                   </linearGradient>
                 </defs>
                 <polygon points={sparkArea} fill="url(#sparkFill)" />
                 <polyline
                   points={sparkPoints}
                   fill="none"
-                  stroke="#3B82F6"
+                  stroke="#2563EB"
                   strokeWidth="2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -558,18 +538,18 @@ export function DashboardView({
           </div>
 
           {/* Card 2: Study Sessions + Subject Distribution Strip */}
-          <div className="rounded-xl bg-[#0D1424] border border-slate-800/80 p-5 hover:border-violet-500/40 transition-colors flex flex-col justify-between gap-3">
-            <div className="flex items-center justify-between text-slate-400">
+          <div className="rounded-2xl liquid-glass-card liquid-glass-card-3d p-5 flex flex-col justify-between gap-3">
+            <div className="flex items-center justify-between text-slate-600">
               <span className="text-xs font-medium">Study Sessions</span>
-              <BookOpen className="w-4 h-4 text-violet-400" aria-hidden="true" />
+              <BookOpen className="w-4 h-4 text-slate-500" aria-hidden="true" />
             </div>
 
             <div>
-              <div className="font-display text-2xl sm:text-3xl font-bold text-slate-50 tabular-nums">
+              <div className="font-display text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums">
                 {sessions.length}{' '}
-                <span className="text-sm font-medium text-slate-400">sessions</span>
+                <span className="text-sm font-medium text-slate-600">sessions</span>
               </div>
-              <p className="mt-1.5 text-xs text-slate-400 tabular-nums">
+              <p className="mt-1.5 text-xs text-slate-600 tabular-nums">
                 {sessions.length > 0
                   ? `Avg ${avgSessionMinutes} min per session`
                   : 'Log your first session'}
@@ -578,7 +558,7 @@ export function DashboardView({
 
             {/* Proportional Subject Activity Strip */}
             <div
-              className="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden flex gap-0.5"
+              className="h-1.5 w-full rounded-full bg-slate-900/[0.08] overflow-hidden flex gap-0.5"
               aria-hidden="true"
             >
               {studiedSubjects.map((s) => (
@@ -597,18 +577,18 @@ export function DashboardView({
           </div>
 
           {/* Card 3: Weekly Goal Progress + Mini Radial Gauge */}
-          <div className="rounded-xl bg-[#0D1424] border border-slate-800/80 p-5 hover:border-cyan-500/40 transition-colors flex flex-col justify-between gap-3">
-            <div className="flex items-center justify-between text-slate-400">
+          <div className="rounded-2xl liquid-glass-card liquid-glass-card-3d p-5 flex flex-col justify-between gap-3">
+            <div className="flex items-center justify-between text-slate-600">
               <span className="text-xs font-medium">Weekly Goal Progress</span>
-              <Target className="w-4 h-4 text-cyan-400" aria-hidden="true" />
+              <Target className="w-4 h-4 text-slate-500" aria-hidden="true" />
             </div>
 
             <div className="flex items-center justify-between gap-3">
               <div>
-                <div className="font-display text-2xl sm:text-3xl font-bold text-slate-50 tabular-nums">
+                <div className="font-display text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums">
                   {goalPercentage}%
                 </div>
-                <p className="mt-1.5 text-xs text-slate-400 tabular-nums">
+                <p className="mt-1.5 text-xs text-slate-600 tabular-nums">
                   {weeklyCompletedHours.toFixed(1)} / {weeklyGoalHours} hrs target
                 </p>
               </div>
@@ -619,7 +599,7 @@ export function DashboardView({
                   cy="21"
                   r={miniRingR}
                   fill="none"
-                  stroke="#1E293B"
+                  stroke="rgba(15, 23, 42, 0.08)"
                   strokeWidth="4.5"
                 />
                 <circle
@@ -627,7 +607,7 @@ export function DashboardView({
                   cy="21"
                   r={miniRingR}
                   fill="none"
-                  stroke="#22D3EE"
+                  stroke="#2563EB"
                   strokeWidth="4.5"
                   strokeLinecap="round"
                   strokeDasharray={miniRingC}
@@ -639,20 +619,20 @@ export function DashboardView({
           </div>
 
           {/* Card 4: Current Study Streak + 7-Day Momentum Bars */}
-          <div className="rounded-xl bg-[#0D1424] border border-slate-800/80 p-5 hover:border-amber-500/40 transition-colors flex flex-col justify-between gap-3">
-            <div className="flex items-center justify-between text-slate-400">
+          <div className="rounded-2xl liquid-glass-card liquid-glass-card-3d p-5 flex flex-col justify-between gap-3">
+            <div className="flex items-center justify-between text-slate-600">
               <span className="text-xs font-medium">Current Study Streak</span>
-              <Flame className="w-4 h-4 text-amber-400" aria-hidden="true" />
+              <Flame className="w-4 h-4 text-amber-600" aria-hidden="true" />
             </div>
 
             <div>
-              <div className="font-display text-2xl sm:text-3xl font-bold text-slate-50 tabular-nums">
+              <div className="font-display text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums">
                 {streak}{' '}
-                <span className="text-sm font-medium text-slate-400">
+                <span className="text-sm font-medium text-slate-600">
                   {streak === 1 ? 'day' : 'days'}
                 </span>
               </div>
-              <p className="mt-1.5 text-xs text-slate-400 tabular-nums">
+              <p className="mt-1.5 text-xs text-slate-600 tabular-nums">
                 {streak > 0 ? 'Active daily momentum' : 'Log today to start streak'}
               </p>
             </div>
@@ -665,9 +645,9 @@ export function DashboardView({
                     className={`w-full h-1.5 rounded-full ${
                       d.hours > 0
                         ? d.isToday
-                          ? 'bg-cyan-400'
-                          : 'bg-amber-400/90'
-                        : 'bg-slate-800'
+                          ? 'bg-blue-600'
+                          : 'bg-slate-400'
+                        : 'bg-slate-900/[0.08]'
                     }`}
                   />
                 </div>
@@ -683,13 +663,13 @@ export function DashboardView({
         className="grid grid-cols-1 xl:grid-cols-12 gap-5"
       >
         {/* Chart 1: Weekly Study Activity Bar Chart with Metric Toggle */}
-        <div className="xl:col-span-7 rounded-xl bg-[#0D1424] border border-slate-800/80 p-6 flex flex-col justify-between">
+        <div className="xl:col-span-7 rounded-2xl liquid-glass-card p-6 flex flex-col justify-between">
           <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
             <div>
-              <h3 className="font-display text-base font-semibold text-slate-100">
+              <h3 className="font-display text-base font-semibold text-slate-900">
                 Weekly Study Activity
               </h3>
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1 text-xs text-slate-600">
                 {chartMetric === 'hours'
                   ? `Daily focused hours vs ${dailyTarget} hr target pace`
                   : 'Number of completed focus sessions per day'}
@@ -698,16 +678,16 @@ export function DashboardView({
 
             <div className="flex items-center gap-3">
               {/* Segmented Hours / Sessions Toggle */}
-              <div className="inline-flex items-center p-0.5 rounded-lg bg-[#070B14] border border-slate-800">
+              <div className="inline-flex items-center p-0.5 rounded-xl liquid-glass-segment">
                 {(['hours', 'sessions'] as const).map((mode) => (
                   <button
                     key={mode}
                     type="button"
                     onClick={() => setChartMetric(mode)}
-                    className={`px-2.5 py-1 rounded-md text-xs font-medium capitalize transition-colors cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-lg text-xs font-medium capitalize transition-colors cursor-pointer ${
                       chartMetric === mode
-                        ? 'bg-blue-600/20 text-cyan-300 border border-blue-500/35'
-                        : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                        ? 'bg-white/90 text-slate-900 border border-white shadow-[0_2px_6px_-2px_rgba(15,23,42,0.12)] font-semibold'
+                        : 'text-slate-600 hover:text-slate-900 border border-transparent'
                     }`}
                   >
                     {mode}
@@ -720,23 +700,23 @@ export function DashboardView({
           {/* Live Hover Readout Strip */}
           <div className="mb-3 h-5 flex items-center justify-between text-xs font-mono tabular-nums">
             {activeHoverPoint ? (
-              <span className="text-slate-200">
+              <span className="text-slate-700">
                 {activeHoverPoint.dayFull}:{' '}
-                <strong className="text-cyan-300">
+                <strong className="text-slate-950">
                   {activeHoverPoint.hours.toFixed(1)}h
                 </strong>{' '}
-                <span className="text-slate-500">·</span>{' '}
+                <span className="text-slate-400">·</span>{' '}
                 {activeHoverPoint.sessions}{' '}
                 {activeHoverPoint.sessions === 1 ? 'session' : 'sessions'}
               </span>
             ) : (
-              <span className="text-slate-400">
+              <span className="text-slate-600">
                 Hover or tap a day bar to inspect breakdown
               </span>
             )}
-            <span className="text-slate-400">
+            <span className="text-slate-600">
               Week total:{' '}
-              <strong className="text-slate-100">
+              <strong className="text-slate-900">
                 {chartMetric === 'hours'
                   ? `${weeklyCompletedHours.toFixed(1)} hrs`
                   : `${weeklyActivity.reduce((a, d) => a + d.sessions, 0)} sessions`}
@@ -754,9 +734,9 @@ export function DashboardView({
               {[1, 0.5, 0].map((tick) => (
                 <div
                   key={tick}
-                  className="border-b border-slate-800/70 flex items-center"
+                  className="border-b border-slate-900/[0.08] flex items-center"
                 >
-                  <span className="text-[10px] font-mono tabular-nums text-slate-600 -mt-4 pr-2">
+                  <span className="text-[10px] font-mono tabular-nums text-slate-500 -mt-4 pr-2">
                     {chartMetric === 'hours'
                       ? `${(maxDayMetric * tick).toFixed(1)}h`
                       : Math.round(maxDayMetric * tick)}
@@ -768,7 +748,7 @@ export function DashboardView({
             {/* Daily Target Pace Line (Hours Mode) */}
             {chartMetric === 'hours' && (
               <div
-                className="absolute inset-x-8 border-t border-dashed border-cyan-400/35 pointer-events-none"
+                className="absolute inset-x-8 border-t border-dashed border-slate-400/70 pointer-events-none"
                 style={{
                   bottom: `calc(2rem + ${
                     (Math.min(dailyTarget, maxDayMetric) / maxDayMetric) * 100
@@ -796,20 +776,20 @@ export function DashboardView({
                     onClick={() =>
                       setHoveredDay((curr) => (curr === day.date ? null : day.date))
                     }
-                    className={`h-full flex flex-col items-center justify-end gap-2 rounded-lg px-1 transition-colors cursor-pointer ${
-                      isHovered ? 'bg-slate-800/30' : ''
+                    className={`h-full flex flex-col items-center justify-end gap-2 rounded-xl px-1 transition-colors cursor-pointer ${
+                      isHovered ? 'bg-white/50' : ''
                     }`}
                   >
                     <div className="w-full h-full flex items-end justify-center">
                       <div
-                        className={`w-full max-w-[38px] rounded-t-md transition-all duration-200 ${
+                        className={`w-full max-w-[38px] rounded-t-lg transition-all duration-200 ${
                           value === 0
-                            ? 'bg-slate-800/70'
+                            ? 'bg-slate-900/[0.08]'
                             : day.isToday
-                            ? 'bg-gradient-to-t from-blue-600 via-violet-500 to-cyan-400 shadow-md shadow-cyan-500/20'
+                            ? 'bg-blue-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)]'
                             : isHovered
-                            ? 'bg-gradient-to-t from-blue-500 to-cyan-400'
-                            : 'bg-gradient-to-t from-blue-600/85 to-violet-500/85'
+                            ? 'bg-blue-500 shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]'
+                            : 'bg-blue-500/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]'
                         }`}
                         style={{ height: `${heightPct}%` }}
                       />
@@ -817,8 +797,8 @@ export function DashboardView({
                     <span
                       className={`text-xs font-mono tabular-nums ${
                         day.isToday
-                          ? 'text-cyan-300 font-semibold'
-                          : 'text-slate-400'
+                          ? 'text-slate-950 font-semibold'
+                          : 'text-slate-600'
                       }`}
                     >
                       {day.dayShort}
@@ -831,23 +811,23 @@ export function DashboardView({
         </div>
 
         {/* Chart 2: Interactive Donut + Subject Time Breakdown */}
-        <div className="xl:col-span-5 rounded-xl bg-[#0D1424] border border-slate-800/80 p-6 flex flex-col justify-between">
+        <div className="xl:col-span-5 rounded-2xl liquid-glass-card p-6 flex flex-col justify-between">
           <div className="flex items-start justify-between gap-4 mb-4">
             <div>
-              <h3 className="font-display text-base font-semibold text-slate-100">
+              <h3 className="font-display text-base font-semibold text-slate-900">
                 Study Time by Subject
               </h3>
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1 text-xs text-slate-600">
                 Hover a slice or subject to inspect share
               </p>
             </div>
-            <span className="text-xs font-mono tabular-nums text-slate-400">
+            <span className="text-xs font-mono tabular-nums text-slate-600">
               {studiedSubjects.length} active
             </span>
           </div>
 
           {studiedSubjects.length === 0 ? (
-            <div className="py-12 text-center text-sm text-slate-400">
+            <div className="py-12 text-center text-sm text-slate-600">
               No subject hours logged yet.
             </div>
           ) : (
@@ -860,7 +840,7 @@ export function DashboardView({
                     cy="80"
                     r={donutRadius}
                     fill="none"
-                    stroke="#1E293B"
+                    stroke="rgba(15, 23, 42, 0.08)"
                     strokeWidth="16"
                   />
                   {donutSegments.map((seg) => {
@@ -893,12 +873,12 @@ export function DashboardView({
                 </svg>
 
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-3 pointer-events-none">
-                  <span className="font-display text-xl font-bold text-slate-50 tabular-nums">
+                  <span className="font-display text-xl font-bold text-slate-900 tabular-nums">
                     {focusedDonutSubject
                       ? `${focusedDonutSubject.totalHours.toFixed(1)}h`
                       : `${totalHours}h`}
                   </span>
-                  <span className="text-[11px] text-slate-400 truncate max-w-[92px]">
+                  <span className="text-[11px] text-slate-600 truncate max-w-[92px]">
                     {focusedDonutSubject
                       ? `${focusedDonutSubject.sharePct}% share`
                       : 'All subjects'}
@@ -920,8 +900,8 @@ export function DashboardView({
                           curr === item.subject ? null : item.subject
                         )
                       }
-                      className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer ${
-                        isActive ? 'bg-slate-800/70' : 'hover:bg-slate-800/40'
+                      className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer ${
+                        isActive ? 'bg-white/80 shadow-xs' : 'hover:bg-white/55'
                       }`}
                     >
                       <span className="inline-flex items-center gap-2 min-w-0">
@@ -930,13 +910,13 @@ export function DashboardView({
                           style={{ backgroundColor: item.colorHex }}
                           aria-hidden="true"
                         />
-                        <span className="text-xs font-medium text-slate-200 truncate">
+                        <span className="text-xs font-medium text-slate-800 truncate">
                           {item.subject}
                         </span>
                       </span>
-                      <span className="text-xs font-mono tabular-nums text-slate-400 shrink-0">
+                      <span className="text-xs font-mono tabular-nums text-slate-600 shrink-0">
                         {item.totalHours.toFixed(1)}h{' '}
-                        <span className="text-slate-600">·</span> {item.sharePct}%
+                        <span className="text-slate-400">·</span> {item.sharePct}%
                       </span>
                     </div>
                   );
@@ -948,20 +928,20 @@ export function DashboardView({
       </section>
 
       {/* Subject-Wise Confidence Overview */}
-      <section className="rounded-xl bg-[#0D1424] border border-slate-800/80 p-6">
+      <section className="rounded-2xl liquid-glass-card p-6">
         <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
           <div>
-            <h3 className="font-display text-base font-semibold text-slate-100">
+            <h3 className="font-display text-base font-semibold text-slate-900">
               Subject-Wise Confidence Overview
             </h3>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-slate-600">
               Self-assessed mastery across courses — click any subject to log a focus session
             </p>
           </div>
           <button
             type="button"
             onClick={() => onNavigate('history')}
-            className="text-xs font-medium text-blue-400 hover:text-cyan-300 inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+            className="text-xs font-medium text-slate-700 hover:text-slate-950 inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
           >
             Inspect sessions
             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -970,10 +950,10 @@ export function DashboardView({
 
         {studiedSubjects.length === 0 ? (
           <div className="py-10 text-center">
-            <p className="text-sm font-medium text-slate-200">
+            <p className="text-sm font-medium text-slate-800">
               No subject ratings recorded yet
             </p>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-slate-600">
               Confidence averages appear automatically after your first logged study session.
             </p>
           </div>
@@ -993,20 +973,20 @@ export function DashboardView({
                 item.sessionCount === 0
                   ? 'text-slate-500'
                   : item.avgConfidence >= 4
-                  ? 'text-emerald-400'
+                  ? 'text-emerald-700'
                   : item.avgConfidence >= 3
-                  ? 'text-cyan-400'
-                  : 'text-amber-400';
+                  ? 'text-slate-700'
+                  : 'text-amber-700';
 
               return (
                 <button
                   key={item.subject}
                   type="button"
                   onClick={() => onQuickLogSession(item.subject)}
-                  className="text-left group flex flex-col justify-between gap-2 pb-3.5 border-b border-slate-800/70 hover:border-blue-500/40 transition-colors cursor-pointer"
+                  className="text-left group flex flex-col justify-between gap-2 pb-3.5 border-b border-slate-900/[0.08] hover:border-slate-900/20 transition-colors cursor-pointer"
                 >
                   <div className="flex items-center justify-between gap-2 w-full">
-                    <span className="text-sm font-medium text-slate-200 group-hover:text-cyan-300 transition-colors truncate">
+                    <span className="text-sm font-medium text-slate-800 group-hover:text-slate-950 transition-colors truncate">
                       {item.subject}
                     </span>
                     <span className={`text-xs font-medium shrink-0 ${statusColor}`}>
@@ -1020,23 +1000,23 @@ export function DashboardView({
                       readOnly
                       size="sm"
                     />
-                    <span className="text-xs font-mono tabular-nums text-slate-400">
+                    <span className="text-xs font-mono tabular-nums text-slate-600">
                       {item.sessionCount > 0
                         ? `${item.avgConfidence.toFixed(1)} / 5`
                         : '—'}
-                      <span className="text-slate-600 mx-1.5">·</span>
+                      <span className="text-slate-400 mx-1.5">·</span>
                       {item.sessionCount} {item.sessionCount === 1 ? 'log' : 'logs'}
                     </span>
                   </div>
 
-                  <div className="h-1.5 w-full rounded-full bg-slate-800/80 overflow-hidden">
+                  <div className="h-1.5 w-full rounded-full bg-slate-900/[0.08] overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-300 ${
                         item.avgConfidence >= 4
-                          ? 'bg-emerald-500'
+                          ? 'bg-emerald-600'
                           : item.avgConfidence >= 3
-                          ? 'bg-blue-500'
-                          : 'bg-amber-500'
+                          ? 'bg-blue-600'
+                          : 'bg-amber-600'
                       }`}
                       style={{ width: `${confidencePct}%` }}
                     />
@@ -1052,17 +1032,17 @@ export function DashboardView({
       <section aria-label="Smart insights">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h3 className="font-display text-lg font-semibold text-slate-100">
+            <h3 className="font-display text-lg font-semibold text-slate-900">
               Smart Insights
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-600">
               Actionable signals derived from your recent pace and confidence ratings
             </p>
           </div>
           <button
             type="button"
             onClick={() => onNavigate('alerts')}
-            className="text-xs font-medium text-blue-400 hover:text-cyan-300 inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+            className="text-xs font-medium text-slate-700 hover:text-slate-950 inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
           >
             View all alerts
             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1071,15 +1051,15 @@ export function DashboardView({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {/* Insight 1: Weakest Subject Card */}
-          <div className="rounded-xl bg-[#0D1424] border border-slate-800/80 p-6 flex flex-col justify-between gap-4">
+          <div className="rounded-2xl liquid-glass-card liquid-glass-card-3d p-6 flex flex-col justify-between gap-4">
             <div>
               <div className="flex items-center justify-between gap-2 mb-3">
-                <span className="inline-flex items-center gap-2 text-xs font-medium text-amber-400">
+                <span className="inline-flex items-center gap-2 text-xs font-medium text-amber-700">
                   <AlertTriangle className="w-4 h-4" aria-hidden="true" />
                   Weakest Subject
                 </span>
                 {weakestSubject && (
-                  <span className="text-xs font-mono tabular-nums text-slate-400">
+                  <span className="text-xs font-mono tabular-nums text-slate-600">
                     {weakestSubject.avgConfidence.toFixed(1)} / 5 confidence
                   </span>
                 )}
@@ -1087,10 +1067,10 @@ export function DashboardView({
 
               {weakestSubject ? (
                 <>
-                  <h4 className="font-display text-lg font-semibold text-slate-100">
+                  <h4 className="font-display text-lg font-semibold text-slate-900">
                     {weakestSubject.subject}
                   </h4>
-                  <p className="mt-1.5 text-sm text-slate-400 leading-relaxed">
+                  <p className="mt-1.5 text-sm text-slate-700 leading-relaxed">
                     Lowest confidence across {weakestSubject.sessionCount} logged{' '}
                     {weakestSubject.sessionCount === 1 ? 'session' : 'sessions'} (
                     {weakestSubject.totalHours.toFixed(1)} hrs total). Focused problem sets
@@ -1098,15 +1078,15 @@ export function DashboardView({
                   </p>
                 </>
               ) : (
-                <p className="text-sm text-slate-400">
+                <p className="text-sm text-slate-700">
                   Log your first study session to identify weaker subjects.
                 </p>
               )}
             </div>
 
             {weakestSubject && (
-              <div className="pt-2 border-t border-slate-800/70 flex items-center justify-between">
-                <span className="text-xs text-slate-500 tabular-nums">
+              <div className="pt-2 border-t border-slate-900/[0.08] flex items-center justify-between">
+                <span className="text-xs text-slate-600 tabular-nums">
                   Last studied:{' '}
                   {weakestSubject.daysSinceLastStudied === 0
                     ? 'Today'
@@ -1115,7 +1095,7 @@ export function DashboardView({
                 <button
                   type="button"
                   onClick={() => onQuickLogSession(weakestSubject.subject)}
-                  className="text-xs font-semibold text-blue-400 hover:text-cyan-300 inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
+                  className="text-xs font-semibold text-slate-800 hover:text-blue-600 inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
                 >
                   Practice now
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1125,43 +1105,43 @@ export function DashboardView({
           </div>
 
           {/* Insight 2: Subjects That Need Attention */}
-          <div className="rounded-xl bg-[#0D1424] border border-slate-800/80 p-6 flex flex-col justify-between gap-4">
+          <div className="rounded-2xl liquid-glass-card liquid-glass-card-3d p-6 flex flex-col justify-between gap-4">
             <div>
               <div className="flex items-center justify-between gap-2 mb-3">
-                <span className="inline-flex items-center gap-2 text-xs font-medium text-rose-400">
+                <span className="inline-flex items-center gap-2 text-xs font-medium text-rose-700">
                   <CalendarClock className="w-4 h-4" aria-hidden="true" />
                   Subjects That Need Attention
                 </span>
-                <span className="text-xs font-mono tabular-nums text-slate-400">
+                <span className="text-xs font-mono tabular-nums text-slate-600">
                   {attentionSubjects.length} flagged
                 </span>
               </div>
 
               {sessions.length === 0 ? (
-                <p className="text-sm text-slate-400 py-2">
+                <p className="text-sm text-slate-700 py-2">
                   Log at least one session to track 3-day subject spacing and review priorities.
                 </p>
               ) : attentionSubjects.length === 0 ? (
-                <div className="py-4 flex items-center gap-2.5 text-sm text-emerald-400">
+                <div className="py-4 flex items-center gap-2.5 text-sm text-emerald-700">
                   <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                   All active subjects have been reviewed within the last 3 days.
                 </div>
               ) : (
-                <div className="divide-y divide-slate-800/70">
+                <div className="divide-y divide-slate-900/[0.08]">
                   {attentionSubjects.map((item) => (
                     <div
                       key={item.subject}
                       className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
                     >
                       <div className="min-w-0">
-                        <div className="text-sm font-medium text-slate-200 truncate">
+                        <div className="text-sm font-medium text-slate-900 truncate">
                           {item.subject}
                         </div>
-                        <div className="text-xs text-slate-400 tabular-nums">
+                        <div className="text-xs text-slate-600 tabular-nums">
                           {item.daysSinceLastStudied === null
                             ? 'No sessions logged'
                             : `${item.daysSinceLastStudied} days since last session`}
-                          <span className="mx-1.5 text-slate-600">·</span>
+                          <span className="mx-1.5 text-slate-400">·</span>
                           {item.sessionCount > 0
                             ? `${item.avgConfidence.toFixed(1)}/5 confidence`
                             : 'Start baseline'}
@@ -1170,7 +1150,7 @@ export function DashboardView({
                       <button
                         type="button"
                         onClick={() => onQuickLogSession(item.subject)}
-                        className="px-2.5 py-1.5 rounded-md border border-slate-700 hover:border-blue-500/60 text-xs font-medium text-slate-200 hover:text-cyan-300 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                        className="px-2.5 py-1.5 rounded-lg liquid-glass-segment hover:bg-white/80 hover:border-white text-xs font-medium text-slate-800 hover:text-slate-950 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
                       >
                         Schedule
                       </button>
@@ -1182,40 +1162,40 @@ export function DashboardView({
           </div>
 
           {/* Insight 3: Weekly Goal Progress Indicator */}
-          <div className="rounded-xl bg-[#0D1424] border border-slate-800/80 p-6 flex flex-col justify-between gap-4">
+          <div className="rounded-2xl liquid-glass-card liquid-glass-card-3d p-6 flex flex-col justify-between gap-4">
             <div>
               <div className="flex items-center justify-between gap-2 mb-3">
-                <span className="inline-flex items-center gap-2 text-xs font-medium text-cyan-400">
-                  <TrendingUp className="w-4 h-4" aria-hidden="true" />
+                <span className="inline-flex items-center gap-2 text-xs font-medium text-slate-700">
+                  <TrendingUp className="w-4 h-4 text-blue-600" aria-hidden="true" />
                   Weekly Goal Progress Indicator
                 </span>
-                <span className="text-xs font-mono tabular-nums text-slate-300">
+                <span className="text-xs font-mono tabular-nums text-slate-800 font-semibold">
                   {goalPercentage}%
                 </span>
               </div>
 
               <div className="flex items-baseline justify-between gap-4">
-                <div className="font-display text-2xl font-bold text-slate-50 tabular-nums">
+                <div className="font-display text-2xl font-bold text-slate-900 tabular-nums">
                   {weeklyCompletedHours.toFixed(1)} hrs{' '}
-                  <span className="text-sm font-normal text-slate-400">
+                  <span className="text-sm font-normal text-slate-600">
                     of {weeklyGoalHours} hrs
                   </span>
                 </div>
-                <span className="text-xs font-mono tabular-nums text-slate-400">
+                <span className="text-xs font-mono tabular-nums text-slate-600">
                   {remainingGoalHours > 0
                     ? `${remainingGoalHours}h remaining`
                     : 'Target reached'}
                 </span>
               </div>
 
-              <div className="mt-4 h-2.5 w-full rounded-full bg-slate-800 overflow-hidden">
+              <div className="mt-4 h-2.5 w-full rounded-full bg-slate-900/[0.08] overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-blue-500 via-violet-500 to-cyan-400 transition-all duration-300"
+                  className="h-full rounded-full bg-blue-600 transition-all duration-300"
                   style={{ width: `${goalPercentage}%` }}
                 />
               </div>
 
-              <p className="mt-3 text-sm text-slate-400">
+              <p className="mt-3 text-sm text-slate-700">
                 {remainingGoalHours > 0
                   ? `Complete ${(remainingGoalHours * 60).toFixed(
                       0
@@ -1224,11 +1204,11 @@ export function DashboardView({
               </p>
             </div>
 
-            <div className="pt-2 border-t border-slate-800/70 flex justify-end">
+            <div className="pt-2 border-t border-slate-900/[0.08] flex justify-end">
               <button
                 type="button"
                 onClick={() => onNavigate('goals')}
-                className="text-xs font-semibold text-blue-400 hover:text-cyan-300 inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
+                className="text-xs font-semibold text-slate-800 hover:text-blue-600 inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
               >
                 Open weekly goals
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1237,27 +1217,27 @@ export function DashboardView({
           </div>
 
           {/* Insight 4: Smart Study Recommendations */}
-          <div className="rounded-xl bg-[#0D1424] border border-slate-800/80 p-6 flex flex-col justify-between gap-4">
+          <div className="rounded-2xl liquid-glass-card liquid-glass-card-3d p-6 flex flex-col justify-between gap-4">
             <div>
               <div className="flex items-center justify-between gap-2 mb-3">
-                <span className="inline-flex items-center gap-2 text-xs font-medium text-violet-400">
-                  <Lightbulb className="w-4 h-4" aria-hidden="true" />
+                <span className="inline-flex items-center gap-2 text-xs font-medium text-slate-700">
+                  <Lightbulb className="w-4 h-4 text-amber-600" aria-hidden="true" />
                   Smart Study Recommendations
                 </span>
                 <span className="text-xs text-slate-500">Personalized</span>
               </div>
 
-              <div className="divide-y divide-slate-800/70">
+              <div className="divide-y divide-slate-900/[0.08]">
                 {recommendations.map((rec, index) => (
                   <div
                     key={rec.title}
                     className="py-2.5 first:pt-0 last:pb-0 flex items-start justify-between gap-3"
                   >
                     <div className="min-w-0">
-                      <div className="text-sm font-medium text-slate-200">
+                      <div className="text-sm font-medium text-slate-900">
                         {index + 1}. {rec.title}
                       </div>
-                      <p className="mt-0.5 text-xs text-slate-400 leading-relaxed">
+                      <p className="mt-0.5 text-xs text-slate-600 leading-relaxed">
                         {rec.detail}
                       </p>
                     </div>
@@ -1265,7 +1245,7 @@ export function DashboardView({
                       <button
                         type="button"
                         onClick={() => onQuickLogSession(rec.subject)}
-                        className="text-xs font-medium text-blue-400 hover:text-cyan-300 shrink-0 cursor-pointer whitespace-nowrap"
+                        className="text-xs font-medium text-blue-600 hover:text-blue-700 shrink-0 cursor-pointer whitespace-nowrap"
                       >
                         Start
                       </button>

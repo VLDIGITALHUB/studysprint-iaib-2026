@@ -26,37 +26,32 @@ const CATEGORY_META: Record<
     label: string;
     icon: typeof Clock;
     accentText: string;
-    borderStyle: string;
     surfaceTint: string;
   }
 > = {
   neglected: {
     label: 'Neglected Subject',
     icon: Clock,
-    accentText: 'text-rose-400',
-    borderStyle: 'border-rose-500/25 hover:border-rose-500/45',
-    surfaceTint: 'bg-gradient-to-br from-rose-500/[0.06] via-[#0D1424] to-[#0D1424]',
+    accentText: 'text-rose-700',
+    surfaceTint: 'liquid-glass-card liquid-glass-card-3d',
   },
   shortfall: {
     label: 'Weekly Goal Shortfall',
     icon: AlertTriangle,
-    accentText: 'text-amber-400',
-    borderStyle: 'border-amber-500/25 hover:border-amber-500/45',
-    surfaceTint: 'bg-gradient-to-br from-amber-500/[0.06] via-[#0D1424] to-[#0D1424]',
+    accentText: 'text-amber-700',
+    surfaceTint: 'liquid-glass-card liquid-glass-card-3d',
   },
   revision: {
     label: 'Revision Reminder',
     icon: RefreshCw,
-    accentText: 'text-cyan-400',
-    borderStyle: 'border-cyan-500/25 hover:border-cyan-500/45',
-    surfaceTint: 'bg-gradient-to-br from-cyan-500/[0.06] via-[#0D1424] to-[#0D1424]',
+    accentText: 'text-blue-700',
+    surfaceTint: 'liquid-glass-card liquid-glass-card-3d',
   },
   achievement: {
     label: 'Positive Achievement',
     icon: Award,
-    accentText: 'text-emerald-400',
-    borderStyle: 'border-emerald-500/25 hover:border-emerald-500/45',
-    surfaceTint: 'bg-gradient-to-br from-emerald-500/[0.06] via-[#0D1424] to-[#0D1424]',
+    accentText: 'text-emerald-700',
+    surfaceTint: 'liquid-glass-card liquid-glass-card-3d',
   },
 };
 
@@ -99,7 +94,7 @@ export function SmartAlertsView({
   return (
     <div className="space-y-6">
       {/* Header Filter Bar */}
-      <section className="rounded-xl bg-[#0D1424] border border-slate-800/80 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+      <section className="rounded-2xl liquid-glass-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-1.5">
           {(
             [
@@ -117,10 +112,10 @@ export function SmartAlertsView({
                 key={tab.id}
                 type="button"
                 onClick={() => setFilter(tab.id)}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 ${
                   active
-                    ? 'bg-blue-600/20 text-cyan-300 border border-blue-500/40'
-                    : 'text-slate-400 hover:text-slate-200 border border-transparent hover:bg-slate-800/50'
+                    ? 'bg-white/95 text-slate-900 border border-white shadow-[0_2px_6px_-2px_rgba(15,23,42,0.12)] font-semibold'
+                    : 'text-slate-600 hover:text-slate-900 border border-transparent hover:bg-white/55'
                 }`}
               >
                 <span>{tab.label}</span>
@@ -136,7 +131,7 @@ export function SmartAlertsView({
           <button
             type="button"
             onClick={onRestoreAllAlerts}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-400 hover:text-cyan-300 transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 hover:text-blue-600 transition-colors cursor-pointer whitespace-nowrap"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
             Restore {activeDismissedCount} dismissed
@@ -146,15 +141,15 @@ export function SmartAlertsView({
 
       {/* Alerts Grid */}
       {visibleAlerts.length === 0 ? (
-        <section className="rounded-xl bg-[#0D1424] border border-slate-800/80 px-6 py-16 text-center">
+        <section className="rounded-2xl liquid-glass-card px-6 py-16 text-center">
           <BellOff
-            className="w-8 h-8 text-slate-500 mx-auto mb-3"
+            className="w-8 h-8 text-slate-400 mx-auto mb-3"
             aria-hidden="true"
           />
-          <h3 className="font-display text-base font-semibold text-slate-100">
+          <h3 className="font-display text-base font-semibold text-slate-900">
             No alerts in this view
           </h3>
-          <p className="mt-1.5 text-sm text-slate-400 max-w-md mx-auto">
+          <p className="mt-1.5 text-sm text-slate-600 max-w-md mx-auto">
             {activeDismissedCount > 0
               ? 'You have resolved or dismissed these notifications. Restore them anytime or log a new study session.'
               : 'Your study cadence looks balanced across every tracked category.'}
@@ -164,7 +159,7 @@ export function SmartAlertsView({
               <button
                 type="button"
                 onClick={onRestoreAllAlerts}
-                className="px-4 py-2 rounded-lg border border-slate-700 text-sm font-medium text-slate-200 hover:border-blue-500/50 cursor-pointer"
+                className="px-4 py-2 rounded-xl liquid-glass-segment text-sm font-medium text-slate-800 hover:bg-white/80 cursor-pointer"
               >
                 Restore dismissed alerts
               </button>
@@ -172,7 +167,7 @@ export function SmartAlertsView({
             <button
               type="button"
               onClick={() => onNavigate('tracker')}
-              className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold cursor-pointer"
+              className="px-4 py-2 rounded-xl liquid-glass-btn-primary text-white text-sm font-semibold cursor-pointer"
             >
               Log Study Session
             </button>
@@ -187,7 +182,7 @@ export function SmartAlertsView({
             return (
               <article
                 key={alert.id}
-                className={`rounded-xl border p-6 flex flex-col justify-between gap-5 transition-colors ${meta.surfaceTint} ${meta.borderStyle}`}
+                className={`rounded-2xl p-6 flex flex-col justify-between gap-5 ${meta.surfaceTint}`}
               >
                 <div className="space-y-3">
                   {/* Top unboxed metadata row */}
@@ -198,24 +193,24 @@ export function SmartAlertsView({
                       <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
                       {meta.label}
                     </span>
-                    <span className="text-xs font-mono tabular-nums text-slate-400">
+                    <span className="text-xs font-mono tabular-nums text-slate-600">
                       {alert.metricLabel}
                     </span>
                   </div>
 
                   <div>
-                    <h3 className="font-display text-base sm:text-lg font-semibold text-slate-50">
+                    <h3 className="font-display text-base sm:text-lg font-semibold text-slate-900">
                       {alert.title}
                     </h3>
-                    <p className="mt-1.5 text-sm text-slate-300 leading-relaxed">
+                    <p className="mt-1.5 text-sm text-slate-700 leading-relaxed">
                       {alert.description}
                     </p>
                   </div>
                 </div>
 
                 {/* Action Footer */}
-                <div className="pt-4 border-t border-slate-800/70 flex items-center justify-between gap-3">
-                  <span className="text-xs text-slate-500">
+                <div className="pt-4 border-t border-slate-900/[0.08] flex items-center justify-between gap-3">
+                  <span className="text-xs text-slate-600">
                     {alert.timestampLabel}
                   </span>
 
@@ -223,7 +218,7 @@ export function SmartAlertsView({
                     <button
                       type="button"
                       onClick={() => onDismissAlert(alert.id)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md text-xs font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/70 transition-colors cursor-pointer whitespace-nowrap"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-950 hover:bg-white/60 transition-colors cursor-pointer whitespace-nowrap"
                     >
                       <Check className="w-3.5 h-3.5" aria-hidden="true" />
                       Dismiss
@@ -233,7 +228,7 @@ export function SmartAlertsView({
                       <button
                         type="button"
                         onClick={() => onActOnAlert(alert.subject, alert.topic)}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-blue-600/20 border border-blue-500/40 hover:bg-blue-600/30 text-xs font-semibold text-cyan-300 transition-colors cursor-pointer whitespace-nowrap"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white/80 border border-white hover:bg-white text-xs font-semibold text-slate-900 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.10)] transition-all cursor-pointer whitespace-nowrap"
                       >
                         {alert.actionLabel}
                         <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />

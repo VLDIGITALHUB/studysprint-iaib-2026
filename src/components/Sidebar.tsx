@@ -36,7 +36,7 @@ const NAV_ITEMS: Array<{
 function StudySprintLogo() {
   return (
     <div className="flex items-center gap-3">
-      <div className="w-9 h-9 rounded-lg bg-[#111A2E] border border-blue-500/30 flex items-center justify-center shrink-0">
+      <div className="w-9 h-9 rounded-xl bg-white/80 border border-white shadow-[0_2px_8px_-2px_rgba(15,23,42,0.1),inset_0_1px_0_rgba(255,255,255,1)] flex items-center justify-center shrink-0">
         <svg
           viewBox="0 0 28 28"
           className="w-5 h-5"
@@ -45,9 +45,8 @@ function StudySprintLogo() {
         >
           <defs>
             <linearGradient id="sprintGrad" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#3B82F6" />
-              <stop offset="55%" stopColor="#8B5CF6" />
-              <stop offset="100%" stopColor="#22D3EE" />
+              <stop offset="0%" stopColor="#2563EB" />
+              <stop offset="100%" stopColor="#0EA5E9" />
             </linearGradient>
           </defs>
           <path
@@ -59,24 +58,24 @@ function StudySprintLogo() {
           />
           <path
             d="M17.5 8.5H23V14"
-            stroke="#22D3EE"
+            stroke="#2563EB"
             strokeWidth="2.4"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
           <path
             d="M5 23H23"
-            stroke="#334155"
+            stroke="#CBD5E1"
             strokeWidth="1.75"
             strokeLinecap="round"
           />
         </svg>
       </div>
       <div className="min-w-0">
-        <div className="font-display text-lg font-bold tracking-tight text-slate-50 leading-none">
+        <div className="font-display text-lg font-bold tracking-tight text-slate-900 leading-none">
           StudySprint
         </div>
-        <p className="mt-1.5 text-[11px] leading-snug text-slate-400">
+        <p className="mt-1.5 text-[11px] leading-snug text-slate-600">
           Plan Smart. Learn Better. Grow Faster.
         </p>
       </div>
@@ -105,15 +104,15 @@ export function Sidebar({
   };
 
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-[#090E1A] border-r border-slate-800/80 select-none">
+    <div className="flex flex-col h-full liquid-glass-sidebar select-none">
       {/* Brand Header */}
-      <div className="px-5 pt-6 pb-5 border-b border-slate-800/70 flex items-start justify-between gap-3">
+      <div className="px-5 pt-6 pb-5 border-b border-slate-900/[0.08] flex items-start justify-between gap-3">
         <StudySprintLogo />
         <button
           type="button"
           onClick={onCloseMobile}
           aria-label="Close navigation menu"
-          className="lg:hidden p-2 -mr-2 -mt-1 text-slate-400 hover:text-slate-100 rounded-lg hover:bg-slate-800/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+          className="lg:hidden p-2 -mr-2 -mt-1 text-slate-500 hover:text-slate-900 rounded-lg hover:bg-white/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
         >
           <X className="w-5 h-5" />
         </button>
@@ -130,16 +129,16 @@ export function Sidebar({
               type="button"
               onClick={() => handleSelect(item.id)}
               aria-current={isActive ? 'page' : undefined}
-              className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${
+              className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
                 isActive
-                  ? 'bg-blue-600/15 text-slate-50 border border-blue-500/30'
-                  : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50 border border-transparent'
+                  ? 'bg-white/85 text-slate-900 border border-white shadow-[0_4px_14px_-4px_rgba(15,23,42,0.10),inset_0_1px_0_rgba(255,255,255,1)]'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/50 border border-transparent'
               }`}
             >
               <span className="flex items-center gap-3 min-w-0">
                 <Icon
                   className={`w-[18px] h-[18px] shrink-0 transition-colors ${
-                    isActive ? 'text-cyan-400' : 'text-slate-500'
+                    isActive ? 'text-blue-600' : 'text-slate-500'
                   }`}
                   aria-hidden="true"
                 />
@@ -149,7 +148,7 @@ export function Sidebar({
               {item.id === 'alerts' && alertCount > 0 && (
                 <span
                   className={`text-xs font-mono tabular-nums ${
-                    isActive ? 'text-cyan-300' : 'text-slate-400'
+                    isActive ? 'text-slate-900 font-semibold' : 'text-slate-500'
                   }`}
                 >
                   {alertCount}
@@ -161,15 +160,15 @@ export function Sidebar({
       </nav>
 
       {/* Bottom Sprint Progress Summary */}
-      <div className="p-5 border-t border-slate-800/70">
+      <div className="p-5 border-t border-slate-900/[0.08]">
         <div className="flex items-center justify-between text-xs mb-2">
-          <span className="text-slate-400 font-medium">Weekly sprint</span>
-          <span className="font-mono tabular-nums text-slate-200">
+          <span className="text-slate-600 font-medium">Weekly sprint</span>
+          <span className="font-mono tabular-nums text-slate-900 font-semibold">
             {weeklyCompletedHours.toFixed(1)} / {weeklyGoalHours}h
           </span>
         </div>
         <div
-          className="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden"
+          className="h-1.5 w-full rounded-full bg-slate-900/[0.08] overflow-hidden"
           role="progressbar"
           aria-valuenow={goalPct}
           aria-valuemin={0}
@@ -177,21 +176,21 @@ export function Sidebar({
           aria-label="Weekly sprint goal progress"
         >
           <div
-            className="h-full rounded-full bg-gradient-to-r from-blue-500 via-violet-500 to-cyan-400 transition-all duration-300"
+            className="h-full rounded-full bg-blue-600 transition-all duration-300"
             style={{ width: `${goalPct}%` }}
           />
         </div>
-        <div className="mt-2.5 flex items-center justify-between text-xs text-slate-500 tabular-nums">
+        <div className="mt-2.5 flex items-center justify-between text-xs text-slate-600 tabular-nums">
           <span>{goalPct}% completed</span>
           <button
             type="button"
             onClick={() => handleSelect('goals')}
-            className="text-blue-400 hover:text-cyan-300 font-medium transition-colors cursor-pointer"
+            className="text-slate-800 hover:text-blue-600 font-medium transition-colors cursor-pointer"
           >
             Adjust goal
           </button>
         </div>
-        <div className="mt-3 pt-3 border-t border-slate-800/60 flex items-center justify-between text-[11px] text-slate-500">
+        <div className="mt-3 pt-3 border-t border-slate-900/[0.08] flex items-center justify-between text-[11px] text-slate-500">
           <span>Local browser save</span>
           <button
             type="button"
@@ -199,7 +198,7 @@ export function Sidebar({
               onResetDemoData();
               onCloseMobile();
             }}
-            className="text-slate-400 hover:text-cyan-300 font-medium transition-colors cursor-pointer"
+            className="text-slate-600 hover:text-slate-900 font-medium transition-colors cursor-pointer"
           >
             Reset demo data
           </button>
@@ -224,7 +223,7 @@ export function Sidebar({
           aria-label="Navigation menu"
         >
           <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-xs transition-opacity"
+            className="fixed inset-0 bg-slate-900/25 backdrop-blur-md transition-opacity"
             onClick={onCloseMobile}
             aria-hidden="true"
           />

@@ -56,27 +56,27 @@ export function GoalsView({
           surplus > 0
             ? `You surpassed your ${weeklyGoalHours}-hour goal by ${surplus} hours. Great consistency — use extra sessions for light spaced repetition.`
             : `You hit your exact ${weeklyGoalHours}-hour weekly target. Lock in your gains with a calm review block.`,
-        tone: 'text-emerald-400',
+        tone: 'text-emerald-700',
       };
     }
     if (clampedPct >= 75) {
       return {
         headline: 'Final stretch — finish strong',
         message: `Only ${remaining} hours remain to complete your ${weeklyGoalHours}-hour target. Two focused 60-minute sprints will get you across the line.`,
-        tone: 'text-cyan-400',
+        tone: 'text-slate-900',
       };
     }
     if (clampedPct >= 40) {
       return {
         headline: 'Steady momentum this week',
         message: `You are ${clampedPct}% through your sprint with ${completed} hours logged. Stay disciplined with daily 90-minute blocks to hit ${weeklyGoalHours} hours.`,
-        tone: 'text-blue-400',
+        tone: 'text-slate-800',
       };
     }
     return {
       headline: 'Every focused block counts',
       message: `Start with one 45-minute session today to build rhythm toward your ${weeklyGoalHours}-hour weekly goal.`,
-      tone: 'text-violet-400',
+      tone: 'text-slate-800',
     };
   })();
 
@@ -124,14 +124,13 @@ export function GoalsView({
       {/* Top Split: Circular Progress Ring + Goal Target Controls */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         {/* Circular Progress Indicator Card */}
-        <div className="lg:col-span-5 rounded-xl bg-[#0D1424] border border-slate-800/80 p-6 sm:p-8 flex flex-col items-center justify-center text-center">
+        <div className="lg:col-span-5 rounded-2xl liquid-glass-card p-6 sm:p-8 flex flex-col items-center justify-center text-center">
           <div className="relative w-52 h-52 flex items-center justify-center">
             <svg viewBox="0 0 200 200" className="w-full h-full -rotate-90">
               <defs>
                 <linearGradient id="goalRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#3B82F6" />
-                  <stop offset="55%" stopColor="#8B5CF6" />
-                  <stop offset="100%" stopColor="#22D3EE" />
+                  <stop offset="0%" stopColor="#2563EB" />
+                  <stop offset="100%" stopColor="#0EA5E9" />
                 </linearGradient>
               </defs>
               <circle
@@ -139,7 +138,7 @@ export function GoalsView({
                 cy="100"
                 r={radius}
                 fill="none"
-                stroke="#1E293B"
+                stroke="rgba(15, 23, 42, 0.08)"
                 strokeWidth="14"
               />
               <circle
@@ -157,31 +156,31 @@ export function GoalsView({
             </svg>
 
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="font-display text-4xl font-bold text-slate-50 tabular-nums">
+              <span className="font-display text-4xl font-bold text-slate-900 tabular-nums">
                 {clampedPct}%
               </span>
-              <span className="mt-1 text-xs font-mono tabular-nums text-slate-400">
+              <span className="mt-1 text-xs font-mono tabular-nums text-slate-600">
                 {completed.toFixed(1)} / {weeklyGoalHours} hrs
               </span>
             </div>
           </div>
 
-          <div className="mt-6 w-full pt-5 border-t border-slate-800/70 grid grid-cols-3 gap-2 text-center">
+          <div className="mt-6 w-full pt-5 border-t border-slate-900/[0.08] grid grid-cols-3 gap-2 text-center">
             <div>
-              <div className="text-xs text-slate-400">Target</div>
-              <div className="mt-1 font-mono text-base font-semibold text-slate-100 tabular-nums">
+              <div className="text-xs text-slate-600">Target</div>
+              <div className="mt-1 font-mono text-base font-semibold text-slate-900 tabular-nums">
                 {weeklyGoalHours}h
               </div>
             </div>
             <div>
-              <div className="text-xs text-slate-400">Completed</div>
-              <div className="mt-1 font-mono text-base font-semibold text-cyan-300 tabular-nums">
+              <div className="text-xs text-slate-600">Completed</div>
+              <div className="mt-1 font-mono text-base font-semibold text-slate-900 tabular-nums">
                 {completed.toFixed(1)}h
               </div>
             </div>
             <div>
-              <div className="text-xs text-slate-400">Remaining</div>
-              <div className="mt-1 font-mono text-base font-semibold text-slate-100 tabular-nums">
+              <div className="text-xs text-slate-600">Remaining</div>
+              <div className="mt-1 font-mono text-base font-semibold text-slate-900 tabular-nums">
                 {remaining.toFixed(1)}h
               </div>
             </div>
@@ -191,35 +190,35 @@ export function GoalsView({
         {/* Right Column: Target Configuration + Motivational Progress Message */}
         <div className="lg:col-span-7 flex flex-col justify-between gap-6">
           {/* Weekly Target Controller */}
-          <div className="rounded-xl bg-[#0D1424] border border-slate-800/80 p-6 sm:p-7 space-y-6">
+          <div className="rounded-2xl liquid-glass-card p-6 sm:p-7 space-y-6">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <h2 className="font-display text-lg font-semibold text-slate-100 inline-flex items-center gap-2">
-                  <Target className="w-5 h-5 text-blue-400" aria-hidden="true" />
+                <h2 className="font-display text-lg font-semibold text-slate-900 inline-flex items-center gap-2">
+                  <Target className="w-5 h-5 text-blue-600" aria-hidden="true" />
                   Weekly Target in Hours
                 </h2>
-                <p className="mt-1 text-sm text-slate-400">
+                <p className="mt-1 text-sm text-slate-600">
                   Calibrate your weekly study sprint commitment to match exam load.
                 </p>
               </div>
 
-              <div className="inline-flex items-center gap-2 bg-[#070B14] border border-slate-800 rounded-lg p-1">
+              <div className="inline-flex items-center gap-2 liquid-glass-segment rounded-xl p-1">
                 <button
                   type="button"
                   onClick={() => onChangeWeeklyGoal(Math.max(5, weeklyGoalHours - 1))}
                   aria-label="Decrease weekly goal by 1 hour"
-                  className="p-2 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+                  className="p-2 rounded-lg text-slate-600 hover:text-slate-950 hover:bg-white/80 transition-colors cursor-pointer"
                 >
                   <Minus className="w-4 h-4" />
                 </button>
-                <span className="px-3 font-mono text-lg font-semibold text-slate-50 tabular-nums min-w-[68px] text-center">
+                <span className="px-3 font-mono text-lg font-semibold text-slate-900 tabular-nums min-w-[68px] text-center">
                   {weeklyGoalHours} hrs
                 </span>
                 <button
                   type="button"
                   onClick={() => onChangeWeeklyGoal(Math.min(60, weeklyGoalHours + 1))}
                   aria-label="Increase weekly goal by 1 hour"
-                  className="p-2 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+                  className="p-2 rounded-lg text-slate-600 hover:text-slate-950 hover:bg-white/80 transition-colors cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                 </button>
@@ -228,9 +227,9 @@ export function GoalsView({
 
             {/* Range Slider */}
             <div>
-              <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
+              <div className="flex items-center justify-between text-xs text-slate-600 mb-2">
                 <label htmlFor="weekly-goal-slider">Adjust target hours</label>
-                <span className="font-mono tabular-nums text-slate-300">
+                <span className="font-mono tabular-nums text-slate-800 font-medium">
                   {(weeklyGoalHours / 7).toFixed(1)} hrs / day average
                 </span>
               </div>
@@ -242,7 +241,7 @@ export function GoalsView({
                 step={1}
                 value={weeklyGoalHours}
                 onChange={(e) => onChangeWeeklyGoal(Number(e.target.value))}
-                className="w-full accent-blue-500 cursor-pointer"
+                className="w-full accent-blue-600 cursor-pointer"
               />
               <div className="mt-1.5 flex justify-between text-[11px] font-mono tabular-nums text-slate-500">
                 <span>5h</span>
@@ -253,8 +252,8 @@ export function GoalsView({
             </div>
 
             {/* Preset Buttons */}
-            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/70">
-              <span className="text-xs text-slate-400 mr-1">Quick presets:</span>
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-900/[0.08]">
+              <span className="text-xs text-slate-600 mr-1">Quick presets:</span>
               {GOAL_PRESETS.map((preset) => {
                 const active = weeklyGoalHours === preset;
                 return (
@@ -262,10 +261,10 @@ export function GoalsView({
                     key={preset}
                     type="button"
                     onClick={() => onChangeWeeklyGoal(preset)}
-                    className={`px-3 py-1.5 rounded-md text-xs font-mono tabular-nums transition-colors cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-mono tabular-nums transition-colors cursor-pointer ${
                       active
-                        ? 'bg-blue-600/20 border border-blue-500/50 text-cyan-300'
-                        : 'bg-[#070B14] border border-slate-800 text-slate-400 hover:text-slate-100'
+                        ? 'bg-white/95 border border-white text-slate-900 font-semibold shadow-[0_2px_8px_-2px_rgba(15,23,42,0.12)]'
+                        : 'liquid-glass-segment text-slate-600 hover:text-slate-900 hover:bg-white/80'
                     }`}
                   >
                     {preset} hrs
@@ -276,24 +275,24 @@ export function GoalsView({
           </div>
 
           {/* Motivational Progress Message Card */}
-          <div className="rounded-xl bg-[#0D1424] border border-slate-800/80 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="rounded-2xl liquid-glass-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1.5">
               <div className={`inline-flex items-center gap-2 text-xs font-semibold ${motivationalCopy.tone}`}>
                 {completed >= weeklyGoalHours ? (
                   <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
                 ) : (
-                  <Sparkles className="w-4 h-4" aria-hidden="true" />
+                  <Sparkles className="w-4 h-4 text-blue-600" aria-hidden="true" />
                 )}
                 {motivationalCopy.headline}
               </div>
-              <p className="text-sm text-slate-300 leading-relaxed">
+              <p className="text-sm text-slate-700 leading-relaxed">
                 {motivationalCopy.message}
               </p>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('tracker')}
-              className="px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="px-4 py-2.5 rounded-xl liquid-glass-btn-primary text-white text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
             >
               Log Session
             </button>
@@ -302,26 +301,26 @@ export function GoalsView({
       </section>
 
       {/* Weekly Cumulative Progress Chart */}
-      <section className="rounded-xl bg-[#0D1424] border border-slate-800/80 p-6 sm:p-7">
+      <section className="rounded-2xl liquid-glass-card p-6 sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
           <div>
-            <h3 className="font-display text-base font-semibold text-slate-100 inline-flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-cyan-400" aria-hidden="true" />
+            <h3 className="font-display text-base font-semibold text-slate-900 inline-flex items-center gap-2">
+              <TrendingUp className="w-4 h-4 text-blue-600" aria-hidden="true" />
               Weekly Progress Trajectory
             </h3>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-slate-600">
               Cumulative study hours completed vs ideal daily pace line ({weeklyGoalHours}h target)
             </p>
           </div>
 
-          <div className="flex items-center gap-5 text-xs text-slate-300">
+          <div className="flex items-center gap-5 text-xs text-slate-700">
             <span className="inline-flex items-center gap-2">
-              <span className="w-3 h-0.5 bg-cyan-400 inline-block" aria-hidden="true" />
+              <span className="w-3 h-0.5 bg-blue-600 inline-block" aria-hidden="true" />
               Actual cumulative
             </span>
-            <span className="inline-flex items-center gap-2 text-slate-400">
+            <span className="inline-flex items-center gap-2 text-slate-600">
               <span
-                className="w-3 border-t border-dashed border-violet-400 inline-block"
+                className="w-3 border-t border-dashed border-slate-500 inline-block"
                 aria-hidden="true"
               />
               Target pace
@@ -338,13 +337,12 @@ export function GoalsView({
           >
             <defs>
               <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#3B82F6" stopOpacity="0.28" />
-                <stop offset="100%" stopColor="#3B82F6" stopOpacity="0.0" />
+                <stop offset="0%" stopColor="#2563EB" stopOpacity="0.18" />
+                <stop offset="100%" stopColor="#2563EB" stopOpacity="0.0" />
               </linearGradient>
               <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="#3B82F6" />
-                <stop offset="60%" stopColor="#8B5CF6" />
-                <stop offset="100%" stopColor="#22D3EE" />
+                <stop offset="0%" stopColor="#2563EB" />
+                <stop offset="100%" stopColor="#0EA5E9" />
               </linearGradient>
             </defs>
 
@@ -359,7 +357,7 @@ export function GoalsView({
                     x2={chartW - padR}
                     y1={y}
                     y2={y}
-                    stroke="#1E293B"
+                    stroke="rgba(15, 23, 42, 0.08)"
                     strokeWidth="1"
                   />
                   <text
@@ -380,7 +378,7 @@ export function GoalsView({
             <path
               d={targetPathD}
               fill="none"
-              stroke="#8B5CF6"
+              stroke="#64748B"
               strokeOpacity="0.55"
               strokeWidth="2"
               strokeDasharray="5 5"
@@ -415,15 +413,15 @@ export function GoalsView({
                     cx={cx}
                     cy={cy}
                     r={isHovered ? 6 : 4}
-                    fill={pt.isToday ? '#22D3EE' : '#3B82F6'}
-                    stroke="#070B14"
+                    fill={pt.isToday ? '#0EA5E9' : '#2563EB'}
+                    stroke="#FFFFFF"
                     strokeWidth="2"
                   />
                   <text
                     x={cx}
                     y={chartH - 8}
                     textAnchor="middle"
-                    fill={pt.isToday ? '#22D3EE' : '#94A3B8'}
+                    fill={pt.isToday ? '#0F172A' : '#64748B'}
                     fontSize="11"
                     fontFamily="JetBrains Mono, monospace"
                     fontWeight={pt.isToday ? 600 : 400}
@@ -437,19 +435,19 @@ export function GoalsView({
         </div>
 
         {/* Interactive Point Readout Footer */}
-        <div className="mt-3 pt-3 border-t border-slate-800/70 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 font-mono tabular-nums">
+        <div className="mt-3 pt-3 border-t border-slate-900/[0.08] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 font-mono tabular-nums">
           {hoveredIdx !== null ? (
             <>
               <span>
                 {cumulativePoints[hoveredIdx].dayFull}:{' '}
-                <strong className="text-slate-100">
+                <strong className="text-slate-900">
                   +{cumulativePoints[hoveredIdx].hours.toFixed(1)}h
                 </strong>{' '}
                 logged that day
               </span>
               <span>
                 Cumulative:{' '}
-                <strong className="text-cyan-300">
+                <strong className="text-slate-950">
                   {cumulativePoints[hoveredIdx].cumulativeHours.toFixed(1)}h
                 </strong>{' '}
                 vs {cumulativePoints[hoveredIdx].targetPace.toFixed(1)}h target pace
@@ -460,7 +458,7 @@ export function GoalsView({
               <span>Hover any day marker to inspect cumulative sprint pace</span>
               <span>
                 Current week total:{' '}
-                <strong className="text-slate-100">{completed.toFixed(1)} hrs</strong>
+                <strong className="text-slate-900">{completed.toFixed(1)} hrs</strong>
               </span>
             </>
           )}
@@ -468,7 +466,7 @@ export function GoalsView({
       </section>
 
       {/* Exam Countdown (Persisted User Preference) */}
-      <section className="rounded-xl bg-[#0D1424] border border-slate-800/80 p-6 sm:p-7">
+      <section className="rounded-2xl liquid-glass-card p-6 sm:p-7">
         {(() => {
           const today = new Date();
           const todayMidnight = new Date(
@@ -486,14 +484,14 @@ export function GoalsView({
           return (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
               <div className="lg:col-span-5 space-y-1.5">
-                <span className="inline-flex items-center gap-2 text-xs font-semibold text-violet-400">
-                  <Calendar className="w-4 h-4" aria-hidden="true" />
+                <span className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700">
+                  <Calendar className="w-4 h-4 text-blue-600" aria-hidden="true" />
                   Exam Countdown
                 </span>
-                <h3 className="font-display text-lg font-semibold text-slate-100">
+                <h3 className="font-display text-lg font-semibold text-slate-900">
                   {examName.trim() || 'Upcoming Exam Target'}
                 </h3>
-                <p className="text-sm text-slate-400">
+                <p className="text-sm text-slate-600">
                   {daysUntilExam === null
                     ? 'Set an exam date to track remaining preparation days.'
                     : daysUntilExam > 0
@@ -512,7 +510,7 @@ export function GoalsView({
                 <div>
                   <label
                     htmlFor="exam-title-input"
-                    className="block text-xs font-medium text-slate-300 mb-1.5"
+                    className="block text-xs font-medium text-slate-700 mb-1.5"
                   >
                     Exam Name
                   </label>
@@ -522,13 +520,13 @@ export function GoalsView({
                     value={examName}
                     onChange={(e) => onUpdateExam(e.target.value, examDate)}
                     placeholder="e.g., Operating Systems Final"
-                    className="w-full h-10 px-3 rounded-lg bg-[#070B14] border border-slate-800 text-sm text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-blue-500"
+                    className="w-full h-10 px-3 rounded-xl liquid-glass-input text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-blue-500/20 transition-colors"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="exam-date-input"
-                    className="block text-xs font-medium text-slate-300 mb-1.5"
+                    className="block text-xs font-medium text-slate-700 mb-1.5"
                   >
                     Exam Date
                   </label>
@@ -538,14 +536,14 @@ export function GoalsView({
                     min={formatLocalDateISO(new Date(today.getFullYear() - 1, 0, 1))}
                     value={examDate}
                     onChange={(e) => onUpdateExam(examName, e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg bg-[#070B14] border border-slate-800 text-sm text-slate-100 font-mono tabular-nums focus:outline-none focus:border-blue-500"
+                    className="w-full h-10 px-3 rounded-xl liquid-glass-input text-sm text-slate-900 font-mono tabular-nums focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-blue-500/20 transition-colors"
                   />
                 </div>
               </div>
 
               <div className="lg:col-span-2 lg:text-right">
-                <div className="text-xs text-slate-400">Countdown</div>
-                <div className="mt-1 font-display text-3xl font-bold text-cyan-300 tabular-nums">
+                <div className="text-xs text-slate-600">Countdown</div>
+                <div className="mt-1 font-display text-3xl font-bold text-slate-900 tabular-nums">
                   {daysUntilExam === null
                     ? '—'
                     : daysUntilExam >= 0
