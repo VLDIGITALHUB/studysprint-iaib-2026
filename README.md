@@ -90,10 +90,13 @@ StudySprint consolidates the full student study cycle into one clear, offline-fr
 ### 12. Student Profile
 - Standalone profile workspace (`StudentProfileView.tsx`) for managing student grade/class level, current/strong/to-improve subjects, weekly study hour target, daily sleep and water targets, personal skills, career interests, and preferred learning style—reused across Goals, Skills Development, Daily Routine, and Study Tracker without altering existing user data.
 
-### 13. Skills Development
+### 13. Personal Development
+- Dedicated workspace (`PersonalDevelopmentView.tsx`) combining **Skills Development** and **Daily Routine** under clear sub-navigation cards/tabs while preserving Student Profile integration.
+
+### 14. Skills Development
 - Displays skills configured in the Student Profile alongside custom user-added skills, allowing students to track status (`Not Started`, `In Progress`, `Completed`) and save short progress notes (`SkillsDevelopmentView.tsx`).
 
-### 14. Daily Routine (Sleep and Water Tracking)
+### 15. Daily Routine (Sleep and Water Tracking)
 - Dedicated wellness log (`WaterSleepLogView.tsx`) inside **Personal Development** for tracking daily sleep hours and daily water intake against Student Profile targets—kept strictly isolated so wellness entries never alter academic study scores or charts.
 
 ---
@@ -177,6 +180,18 @@ Because StudySprint has no server-side runtime dependency, the `dist/` folder bu
 
 ---
 
+## First-Run Seeding & Demo Data Behavior
+
+- **Empty Dashboard by Default (No Auto-Seeding)**: New or first-time users open a completely empty dashboard with zero preloaded demo sessions, zero demo weekly plan blocks, zero demo exams, and zero demo revisions (`loadSessionsFromStorage()`, `loadWeeklyPlanFromStorage()`, `loadExamsFromStorage()`, and `loadRevisionsFromStorage()` all return `[]` when storage is empty).
+- **Load Only on User Action**: Fictional sample data loads **only** when the user explicitly clicks the highlighted **Load Demo Data** button (visible on the empty Dashboard card, Sidebar footer, and Study History controls). Clicking **Load Demo Data** populates realistic fictional example study sessions (multiple subjects, topics, durations, confidence ratings, and recent dates), weekly blocks, exams, and revisions to showcase charts, weekly goals, and Smart Alerts.
+- **Fictional & Clearly Distinguishable Records**: Every demo record is tagged with `isSample: true` and visibly labeled **`Demo Data`** across the Dashboard notice banner, Dashboard upcoming exams/revisions cards, Study History rows/cards and origin filter (`All Records`, `Saved`, `Demo Data`), Study Tracker recent logs, Weekly Planner blocks, Exam Countdown cards, and Revision Planner tasks—making fictional examples unmistakably distinct from actual user-created `Saved` records.
+- **Existing User Data Protection (Zero Overwrites)**:
+  - Loading demo data merges entries additively by ID (`mergeDemoItemsById`) and **never overwrites, deletes, or modifies** actual user study records, Student Profile fields, weekly study goals, or preferences.
+  - If records already exist in the workspace, clicking **Load Demo Data** opens a confirmation modal before adding sample items, and repeated clicks prevent duplicate demo records.
+  - Clicking **Remove Demo Data** (or **Remove demo data only** in Study History) filters out only `isSample: true` demo entries (`filterOutSampleItems`), leaving all real user records untouched. Editing a demo exam or revision converts it into a user-owned record (`isSample: false`) so edits are preserved.
+
+---
+
 ## Data Storage and Privacy
 
 StudySprint is a **100% client-side web application**. It does **not** use any backend server, user authentication/login system, telemetry tracker, or cloud/external database.
@@ -198,11 +213,6 @@ StudySprint is a **100% client-side web application**. It does **not** use any b
 | `studysprint.exams.v1` | Multi-exam schedules, descriptions, and per-subject preparation statuses |
 | `studysprint.revisions.v1` | Scheduled revision tasks, dates, notes, and completion state |
 
-- **Empty Dashboard by Default**: First-time users begin with zero preloaded sessions, zero demo exams, and zero demo revisions.
-- **Non-Destructive Demo Data Protection**:
-  - Clicking the highlighted **Load Demo Data** button adds clearly labeled fictional `Demo Data` records (`isSample: true`) covering multiple subjects, confidence ratings, weekly plans, exams, and revisions so evaluators can preview every chart and Smart Alert immediately.
-  - Existing user records, Student Profile data, and weekly targets are **never overwritten, deleted, or modified**. If records already exist, a confirmation dialog appears first, and repeated clicks never duplicate demo entries.
-  - Clicking **Remove Demo Data** (or **Remove demo data only** in Study History) removes only `isSample: true` demo items while keeping all user-created records intact.
 - **Resilient Validation & Corruption Recovery**: Loaders validate all stored entries on read and gracefully fall back to safe defaults if stored JSON is missing or malformed.
 
 ---
