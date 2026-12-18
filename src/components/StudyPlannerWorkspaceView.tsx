@@ -15,6 +15,7 @@ import { ExamCountdownView } from './ExamCountdownView';
 import { GoalsView } from './GoalsView';
 import { RevisionPlannerView } from './RevisionPlannerView';
 import { WeeklyPlannerView } from './WeeklyPlannerView';
+import { WorkspaceSubNav, WorkspaceSubNavItem } from './WorkspaceSubNav';
 
 interface StudyPlannerWorkspaceViewProps {
   activeTab: StudyPlannerSubTab;
@@ -104,69 +105,61 @@ export function StudyPlannerWorkspaceView({
     (r) => r.status === 'Pending'
   ).length;
 
-  const tabs: Array<{
-    id: StudyPlannerSubTab;
-    label: string;
-    icon: typeof Target;
-    badge?: number;
-  }> = [
-    { id: 'goals', label: 'Goals', icon: Target },
-    { id: 'weekly-plan', label: 'Weekly Plan', icon: CalendarDays },
-    { id: 'exams', label: 'Exams', icon: CalendarClock, badge: exams.length },
+  const navItems: WorkspaceSubNavItem<StudyPlannerSubTab>[] = [
+    {
+      id: 'goals',
+      label: 'Goals',
+      description: 'Weekly hours & milestones',
+      icon: Target,
+    },
+    {
+      id: 'weekly-plan',
+      label: 'Weekly Plan',
+      description: 'Mon–Sun study blocks',
+      icon: CalendarDays,
+      count: weeklyPlan.length,
+    },
+    {
+      id: 'exams',
+      label: 'Exams',
+      description: 'Countdowns & prep',
+      icon: CalendarClock,
+      count: exams.length,
+    },
     {
       id: 'revisions',
       label: 'Revisions',
+      description: 'Spaced topic reviews',
       icon: RefreshCw,
-      badge: pendingRevisionsCount,
+      count: pendingRevisionsCount,
     },
   ];
 
   return (
     <div className="space-y-6">
-      {/* Consistent Workspace Header & 4 Tabs */}
-      <section className="rounded-2xl liquid-glass-card px-5 py-4 sm:px-6 sm:py-5 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h2 className="font-display text-lg sm:text-xl font-semibold text-slate-900">
-            Study Planner
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-600">
-            Set weekly targets, schedule study blocks, track upcoming exams, and
-            manage topic revisions.
-          </p>
+      {/* Workspace Header & Clear 4-Card Sub-Page Navigation */}
+      <section className="rounded-2xl liquid-glass-card p-5 sm:p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="space-y-1">
+            <h2 className="font-display text-lg sm:text-xl font-semibold text-slate-900">
+              Study Planner
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600">
+              Set weekly targets, schedule study blocks, track upcoming exams,
+              and manage topic revisions.
+            </p>
+          </div>
+          <span className="text-xs font-mono tabular-nums font-medium text-slate-700 shrink-0">
+            {weeklyCompletedHours.toFixed(1)} / {weeklyGoalHours}h weekly goal
+          </span>
         </div>
 
-        <div
-          role="tablist"
-          aria-label="Study planner sections"
-          className="flex flex-wrap items-center gap-1 p-1 rounded-xl liquid-glass-segment self-start xl:self-auto"
-        >
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => onTabChange(tab.id)}
-                className={`px-3.5 py-2 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  active
-                    ? 'bg-white/95 text-slate-900 font-semibold shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{tab.label}</span>
-                {typeof tab.badge === 'number' && tab.badge > 0 && (
-                  <span className="font-mono tabular-nums text-[11px] opacity-75">
-                    ({tab.badge})
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
+        <WorkspaceSubNav
+          ariaLabel="Study planner sub-pages"
+          items={navItems}
+          activeId={activeTab}
+          onChange={onTabChange}
+        />
       </section>
 
       {activeTab === 'goals' && (

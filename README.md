@@ -163,7 +163,8 @@ StudySprint's core analytics and validation helpers (`src/data/sampleStudyData.t
     │   ├── TopHeader.tsx                 # Top header bar with workspace title/sub-tab, quick CTA & date
     │   ├── WaterSleepLogView.tsx       # Daily water and sleep log kept separate from study scores
     │   ├── WeeklyPlannerView.tsx         # Monday–Sunday study block planner & Weekly Study Insights section
-    │   └── WeeklyStudyInsightsView.tsx   # 7-day distribution, most-studied subject, and factual insights
+    │   ├── WeeklyStudyInsightsView.tsx   # 7-day distribution, most-studied subject, and factual insights
+    │   └── WorkspaceSubNav.tsx           # Accessible responsive card/tab sub-navigation for grouped workspaces
     ├── data/
     │   └── sampleStudyData.ts   # Initial demo datasets, local date helpers, and alert/streak/report analytics
     ├── types/

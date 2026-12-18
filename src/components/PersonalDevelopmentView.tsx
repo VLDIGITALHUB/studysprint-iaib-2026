@@ -9,6 +9,7 @@ import {
 } from '../types/study';
 import { SkillsDevelopmentView } from './SkillsDevelopmentView';
 import { WaterSleepLogView } from './WaterSleepLogView';
+import { WorkspaceSubNav, WorkspaceSubNavItem } from './WorkspaceSubNav';
 
 interface PersonalDevelopmentViewProps {
   activeTab: PersonalDevSubTab;
@@ -45,10 +46,26 @@ export function PersonalDevelopmentView({
   onDeleteWaterSleepLog,
   onNavigate,
 }: PersonalDevelopmentViewProps) {
+  const navItems: WorkspaceSubNavItem<PersonalDevSubTab>[] = [
+    {
+      id: 'skills',
+      label: 'Skills Development',
+      description: 'Skill status & notes',
+      icon: Compass,
+    },
+    {
+      id: 'daily-routine',
+      label: 'Daily Routine',
+      description: 'Water & sleep check-ins',
+      icon: Droplets,
+      count: waterSleepLogs.length,
+    },
+  ];
+
   return (
     <div className="space-y-6">
-      {/* Consistent Workspace Header & 2 Tabs */}
-      <section className="rounded-2xl liquid-glass-card px-5 py-4 sm:px-6 sm:py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      {/* Workspace Header & Clear 2-Card Sub-Page Navigation */}
+      <section className="rounded-2xl liquid-glass-card p-5 sm:p-6 space-y-4">
         <div className="space-y-1">
           <h2 className="font-display text-lg sm:text-xl font-semibold text-slate-900">
             Personal Development
@@ -59,41 +76,12 @@ export function PersonalDevelopmentView({
           </p>
         </div>
 
-        <div
-          role="tablist"
-          aria-label="Personal development sections"
-          className="inline-flex items-center gap-1 p-1 rounded-xl liquid-glass-segment self-start lg:self-auto"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'skills'}
-            onClick={() => onTabChange('skills')}
-            className={`px-3.5 py-2 rounded-lg text-xs font-medium inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-              activeTab === 'skills'
-                ? 'bg-white/95 text-slate-900 font-semibold shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <Compass className="w-3.5 h-3.5" aria-hidden="true" />
-            Skills Development
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'daily-routine'}
-            onClick={() => onTabChange('daily-routine')}
-            className={`px-3.5 py-2 rounded-lg text-xs font-medium inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-              activeTab === 'daily-routine'
-                ? 'bg-white/95 text-slate-900 font-semibold shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <Droplets className="w-3.5 h-3.5" aria-hidden="true" />
-            Daily Routine
-          </button>
-        </div>
+        <WorkspaceSubNav
+          ariaLabel="Personal development sub-pages"
+          items={navItems}
+          activeId={activeTab}
+          onChange={onTabChange}
+        />
       </section>
 
       {activeTab === 'skills' ? (

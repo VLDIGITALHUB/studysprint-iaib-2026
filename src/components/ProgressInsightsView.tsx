@@ -6,6 +6,7 @@ import {
 } from '../types/study';
 import { AchievementsView } from './AchievementsView';
 import { StudyReportsView } from './StudyReportsView';
+import { WorkspaceSubNav, WorkspaceSubNavItem } from './WorkspaceSubNav';
 
 interface ProgressInsightsViewProps {
   activeTab: ProgressInsightsSubTab;
@@ -22,10 +23,25 @@ export function ProgressInsightsView({
   weeklyGoalHours,
   onNavigate,
 }: ProgressInsightsViewProps) {
+  const navItems: WorkspaceSubNavItem<ProgressInsightsSubTab>[] = [
+    {
+      id: 'achievements',
+      label: 'Achievements',
+      description: 'Streaks, calendar & badges',
+      icon: Trophy,
+    },
+    {
+      id: 'reports',
+      label: 'Study Reports',
+      description: 'Weekly/custom analytics & PDF',
+      icon: FileBarChart2,
+    },
+  ];
+
   return (
     <div className="space-y-6">
-      {/* Consistent Workspace Header & 2 Tabs */}
-      <section className="rounded-2xl liquid-glass-card px-5 py-4 sm:px-6 sm:py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      {/* Workspace Header & Clear 2-Card Sub-Page Navigation */}
+      <section className="rounded-2xl liquid-glass-card p-5 sm:p-6 space-y-4">
         <div className="space-y-1">
           <h2 className="font-display text-lg sm:text-xl font-semibold text-slate-900">
             Progress &amp; Insights
@@ -36,41 +52,12 @@ export function ProgressInsightsView({
           </p>
         </div>
 
-        <div
-          role="tablist"
-          aria-label="Progress and insights sections"
-          className="inline-flex items-center gap-1 p-1 rounded-xl liquid-glass-segment self-start lg:self-auto"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'achievements'}
-            onClick={() => onTabChange('achievements')}
-            className={`px-3.5 py-2 rounded-lg text-xs font-medium inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-              activeTab === 'achievements'
-                ? 'bg-white/95 text-slate-900 font-semibold shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <Trophy className="w-3.5 h-3.5" aria-hidden="true" />
-            Achievements
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'reports'}
-            onClick={() => onTabChange('reports')}
-            className={`px-3.5 py-2 rounded-lg text-xs font-medium inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-              activeTab === 'reports'
-                ? 'bg-white/95 text-slate-900 font-semibold shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <FileBarChart2 className="w-3.5 h-3.5" aria-hidden="true" />
-            Study Reports
-          </button>
-        </div>
+        <WorkspaceSubNav
+          ariaLabel="Progress and insights sub-pages"
+          items={navItems}
+          activeId={activeTab}
+          onChange={onTabChange}
+        />
       </section>
 
       {activeTab === 'achievements' ? (

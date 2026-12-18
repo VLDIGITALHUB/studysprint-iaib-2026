@@ -10,6 +10,7 @@ import type { PomodoroControlProps } from './DashboardView';
 import { HistoryView } from './HistoryView';
 import { PomodoroTimerPanel } from './PomodoroTimerPanel';
 import { StudyTrackerView } from './StudyTrackerView';
+import { WorkspaceSubNav, WorkspaceSubNavItem } from './WorkspaceSubNav';
 
 interface StudyWorkspaceViewProps {
   activeTab: StudySubTab;
@@ -45,77 +46,54 @@ export function StudyWorkspaceView({
   const totalMinutes = sessions.reduce((sum, s) => sum + s.durationMinutes, 0);
   const totalHours = (totalMinutes / 60).toFixed(1);
 
+  const navItems: WorkspaceSubNavItem<StudySubTab>[] = [
+    {
+      id: 'tracker',
+      label: 'Study Tracker',
+      description: 'Log sessions & confidence',
+      icon: Clock3,
+    },
+    {
+      id: 'pomodoro',
+      label: 'Pomodoro Timer',
+      description: 'Focus sprints & breaks',
+      icon: Timer,
+    },
+    {
+      id: 'history',
+      label: 'Study History',
+      description: 'Search, filter & edit',
+      icon: History,
+      count: sessions.length,
+    },
+  ];
+
   return (
     <div className="space-y-6">
-      {/* Consistent Workspace Header & Tabs */}
-      <section className="rounded-2xl liquid-glass-card px-5 py-4 sm:px-6 sm:py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h2 className="font-display text-lg sm:text-xl font-semibold text-slate-900">
-            Study Workspace
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-600">
-            Log focused sessions with confidence ratings and manage your saved
-            study history.
-            <span className="mx-2 text-slate-400" aria-hidden="true">
-              ·
-            </span>
-            <span className="font-mono tabular-nums font-medium text-slate-800">
-              {sessions.length} {sessions.length === 1 ? 'session' : 'sessions'} ·{' '}
-              {totalHours} hrs total
-            </span>
-          </p>
+      {/* Workspace Header & Clear Sub-Page Navigation */}
+      <section className="rounded-2xl liquid-glass-card p-5 sm:p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="space-y-1">
+            <h2 className="font-display text-lg sm:text-xl font-semibold text-slate-900">
+              Study Workspace
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600">
+              Choose a tool to log focus sessions, run Pomodoro blocks, or
+              review your study history.
+            </p>
+          </div>
+          <span className="text-xs font-mono tabular-nums font-medium text-slate-700 shrink-0">
+            {sessions.length} {sessions.length === 1 ? 'session' : 'sessions'} ·{' '}
+            {totalHours} hrs total
+          </span>
         </div>
 
-        <div
-          role="tablist"
-          aria-label="Study workspace sections"
-          className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl liquid-glass-segment self-start lg:self-auto"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'tracker'}
-            onClick={() => onTabChange('tracker')}
-            className={`px-3.5 py-2 rounded-lg text-xs font-medium inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-              activeTab === 'tracker'
-                ? 'bg-white/95 text-slate-900 font-semibold shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <Clock3 className="w-3.5 h-3.5" aria-hidden="true" />
-            Study Tracker
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'pomodoro'}
-            onClick={() => onTabChange('pomodoro')}
-            className={`px-3.5 py-2 rounded-lg text-xs font-medium inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-              activeTab === 'pomodoro'
-                ? 'bg-white/95 text-slate-900 font-semibold shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <Timer className="w-3.5 h-3.5" aria-hidden="true" />
-            Pomodoro Timer
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'history'}
-            onClick={() => onTabChange('history')}
-            className={`px-3.5 py-2 rounded-lg text-xs font-medium inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-              activeTab === 'history'
-                ? 'bg-white/95 text-slate-900 font-semibold shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <History className="w-3.5 h-3.5" aria-hidden="true" />
-            Study History
-          </button>
-        </div>
+        <WorkspaceSubNav
+          ariaLabel="Study workspace sub-pages"
+          items={navItems}
+          activeId={activeTab}
+          onChange={onTabChange}
+        />
       </section>
 
       {/* Active Tab View */}
