@@ -5,16 +5,20 @@ import {
   BookOpen,
   CalendarClock,
   CheckCircle2,
+  Database,
   Flame,
   GraduationCap,
+  Info,
   Lightbulb,
   Pencil,
   Plus,
   RefreshCw,
   Target,
   Timer,
+  Trash2,
   TrendingUp,
   UserCircle2,
+  X,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import {
@@ -73,6 +77,13 @@ interface DashboardViewProps {
   exams: ExamItem[];
   revisions: RevisionItem[];
   pomodoro: PomodoroControlProps;
+  hasDemoData: boolean;
+  demoSessionCount: number;
+  userSessionCount: number;
+  demoActionNotice?: string;
+  onDismissDemoNotice?: () => void;
+  onLoadDemoData: () => void;
+  onRemoveDemoData: () => void;
   onSkipProfile: () => void;
   onQuickLogSession: (prefillSubject?: string, prefillTopic?: string) => void;
   onNavigate: (page: NavigationTarget) => void;
@@ -90,6 +101,13 @@ export function DashboardView({
   exams,
   revisions,
   pomodoro,
+  hasDemoData,
+  demoSessionCount,
+  userSessionCount,
+  demoActionNotice,
+  onDismissDemoNotice,
+  onLoadDemoData,
+  onRemoveDemoData,
   onSkipProfile,
   onQuickLogSession,
   onNavigate,
@@ -320,6 +338,29 @@ export function DashboardView({
 
   return (
     <div className="space-y-8">
+      {/* Feedback status notice after loading/removing demo data */}
+      {demoActionNotice && (
+        <div
+          role="status"
+          className="rounded-2xl liquid-glass-card px-5 py-3.5 flex items-center justify-between gap-3 border-blue-200/80 bg-blue-50/40"
+        >
+          <div className="flex items-center gap-2.5 text-xs sm:text-sm text-slate-800">
+            <Info className="w-4 h-4 text-blue-600 shrink-0" aria-hidden="true" />
+            <span>{demoActionNotice}</span>
+          </div>
+          {onDismissDemoNotice && (
+            <button
+              type="button"
+              onClick={onDismissDemoNotice}
+              aria-label="Dismiss status notice"
+              className="p-1 rounded-lg text-slate-500 hover:text-slate-900 cursor-pointer shrink-0"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Compact Student Profile Prompt or Summary Card */}
       {!profileCompletion.isComplete && !studentProfile.skippedSetup ? (
         <section
@@ -553,6 +594,81 @@ export function DashboardView({
           </div>
         </div>
       </section>
+
+      {/* Empty Dashboard CTA OR Active Demo Data Banner */}
+      {sessions.length === 0 && !hasDemoData ? (
+        <section
+          aria-label="Empty dashboard actions"
+          className="rounded-2xl liquid-glass-card p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-blue-200/75"
+        >
+          <div className="flex items-start gap-3.5 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200/80 shadow-xs flex items-center justify-center shrink-0 text-blue-600">
+              <Database className="w-5 h-5" aria-hidden="true" />
+            </div>
+            <div className="min-w-0 space-y-1">
+              <h3 className="font-display text-base font-semibold text-slate-900">
+                Your dashboard is empty
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-2xl">
+                First-time setup starts completely clean without preloaded examples. Log your own study session, or click{' '}
+                <strong className="text-slate-800">Load Demo Data</strong> to preview dashboard charts, weekly goals, study history, and Smart Alerts.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => onQuickLogSession()}
+              className="min-h-[42px] px-4 py-2 rounded-xl liquid-glass-btn-primary text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+            >
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              Log Study Session
+            </button>
+            <button
+              type="button"
+              onClick={onLoadDemoData}
+              className="min-h-[42px] px-4.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 border border-amber-600 text-xs sm:text-sm font-bold text-white shadow-md shadow-amber-500/25 ring-2 ring-amber-300/70 transition-all inline-flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+            >
+              <Database className="w-4 h-4 text-white" aria-hidden="true" />
+              Load Demo Data
+            </button>
+          </div>
+        </section>
+      ) : hasDemoData ? (
+        <section
+          aria-label="Demo Data notice"
+          className="rounded-2xl liquid-glass-card px-5 py-4 sm:px-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-amber-300/75 bg-amber-50/35"
+        >
+          <div className="flex items-start gap-3 min-w-0">
+            <span className="mt-0.5 px-2.5 py-1 rounded-md bg-amber-100 border border-amber-300/90 text-amber-900 text-xs font-semibold shrink-0">
+              Demo Data
+            </span>
+            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              {userSessionCount > 0
+                ? `Showing ${demoSessionCount} fictional example ${
+                    demoSessionCount === 1 ? 'session' : 'sessions'
+                  } alongside your ${userSessionCount} saved real ${
+                    userSessionCount === 1 ? 'record' : 'records'
+                  }. Your actual study entries are kept separate and protected.`
+                : `Showing ${demoSessionCount} fictional example ${
+                    demoSessionCount === 1 ? 'session' : 'sessions'
+                  } (plus sample planner, exam, and revision previews) to demonstrate charts, weekly goals, and Smart Alerts. Real sessions you log are saved separately.`}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={onRemoveDemoData}
+              className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-white/85 hover:bg-white border border-amber-300/90 text-xs font-semibold text-amber-900 inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+            >
+              <Trash2 className="w-3.5 h-3.5 text-amber-700" aria-hidden="true" />
+              Remove Demo Data
+            </button>
+          </div>
+        </section>
+      ) : null}
 
       {/* Statistics Cards (4-column Bento KPI strip with inline micro-visuals) */}
       <section aria-label="Study statistics">
@@ -1025,8 +1141,15 @@ export function DashboardView({
                       className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
                     >
                       <div className="min-w-0">
-                        <div className="text-sm font-medium text-slate-900 truncate">
-                          {exam.name}
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-medium text-slate-900 truncate">
+                            {exam.name}
+                          </span>
+                          {exam.isSample && (
+                            <span className="text-[10px] font-semibold text-amber-700 shrink-0">
+                              Demo Data
+                            </span>
+                          )}
                         </div>
                         <div className="text-xs text-slate-600 tabular-nums">
                           {formatDisplayDate(exam.date)} · {pct}% prep
@@ -1098,8 +1221,15 @@ export function DashboardView({
                       className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
                     >
                       <div className="min-w-0">
-                        <div className="text-sm font-medium text-slate-900 truncate">
-                          {item.topic}
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-medium text-slate-900 truncate">
+                            {item.topic}
+                          </span>
+                          {item.isSample && (
+                            <span className="text-[10px] font-semibold text-amber-700 shrink-0">
+                              Demo Data
+                            </span>
+                          )}
                         </div>
                         <div className="text-xs text-slate-600 truncate">
                           {item.subject}

@@ -1,3 +1,4 @@
+import { AlertTriangle, Database, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DashboardView, PomodoroControlProps } from './components/DashboardView';
 import { PersonalDevelopmentView } from './components/PersonalDevelopmentView';
@@ -14,6 +15,8 @@ import {
   buildSubjectSummaries,
   buildWeeklyActivity,
   calculateStreak,
+  createInitialDemoExams,
+  createInitialDemoRevisions,
   createInitialSessions,
   createInitialWeeklyPlan,
   SUBJECT_OPTIONS,
@@ -42,7 +45,7 @@ import {
 import { playPomodoroCompletionChime } from './utils/pomodoroAudio';
 import {
   calculateStudentProfileCompletion,
-  getDefaultPreferences,
+  filterOutSampleItems,
   loadDismissedAlertsFromStorage,
   loadExamsFromStorage,
   loadPersonalGoalsFromStorage,
@@ -55,6 +58,7 @@ import {
   loadWaterSleepLogsFromStorage,
   loadWeeklyGoalFromStorage,
   loadWeeklyPlanFromStorage,
+  mergeDemoItemsById,
   saveDismissedAlertsToStorage,
   saveExamsToStorage,
   savePersonalGoalsToStorage,
@@ -145,6 +149,10 @@ export default function App() {
     subject?: string;
     topic?: string;
   }>({});
+
+  // Safe Demo Data controls state
+  const [showLoadDemoConfirm, setShowLoadDemoConfirm] = useState(false);
+  const [demoActionNotice, setDemoActionNotice] = useState<string>('');
 
   // Interactive Pomodoro Timer state synchronized across Dashboard & Study Workspace
   const pomodoroSettings: PomodoroSettings = useMemo(
@@ -240,13 +248,14 @@ export default function App() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && mobileMenuOpen) {
-        setMobileMenuOpen(false);
+      if (e.key === 'Escape') {
+        if (mobileMenuOpen) setMobileMenuOpen(false);
+        if (showLoadDemoConfirm) setShowLoadDemoConfirm(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [mobileMenuOpen]);
+  }, [mobileMenuOpen, showLoadDemoConfirm]);
 
   const getPhaseMinutes = useCallback(
     (phase: PomodoroPhase, settings: PomodoroSettings) =>
@@ -509,16 +518,126 @@ export default function App() {
     setSessions((prev) => prev.filter((item) => item.id !== id));
   };
 
-  const handleResetDemoData = () => {
-    const freshDemo = createInitialSessions();
-    const defaultPrefs = getDefaultPreferences();
-    const freshPlan = createInitialWeeklyPlan();
-    setSessions(freshDemo);
-    setWeeklyGoalHours(20);
-    setDismissedAlertIds([]);
-    setReadAlertIds([]);
-    setPreferences(defaultPrefs);
-    setWeeklyPlan(freshPlan);
+  const userSessionCount = useMemo(
+    () => sessions.filter((s) => !s.isSample).length,
+    [sessions]
+  );
+
+  const demoSessionCount = useMemo(
+    () => sessions.filter((s) => Boolean(s.isSample)).length,
+    [sessions]
+  );
+
+  const hasRealUserRecords = useMemo(
+    () =>
+      userSessionCount > 0 ||
+      weeklyPlan.some((p) => !p.isSample) ||
+      exams.some((e) => !e.isSample) ||
+      revisions.some((r) => !r.isSample),
+    [userSessionCount, weeklyPlan, exams, revisions]
+  );
+
+  const hasAnyDashboardRecords = useMemo(
+    () =>
+      sessions.length > 0 ||
+      weeklyPlan.length > 0 ||
+      exams.length > 0 ||
+      revisions.length > 0,
+    [sessions.length, weeklyPlan.length, exams.length, revisions.length]
+  );
+
+  const hasDemoData = useMemo(
+    () =>
+      demoSessionCount > 0 ||
+      weeklyPlan.some((p) => Boolean(p.isSample)) ||
+      exams.some((e) => Boolean(e.isSample)) ||
+      revisions.some((r) => Boolean(r.isSample)),
+    [demoSessionCount, weeklyPlan, exams, revisions]
+  );
+
+  const executeLoadDemoData = () => {
+    const sessionMerge = mergeDemoItemsById(sessions, createInitialSessions());
+    const planMerge = mergeDemoItemsById(weeklyPlan, createInitialWeeklyPlan());
+    const examMerge = mergeDemoItemsById(exams, createInitialDemoExams());
+    const revisionMerge = mergeDemoItemsById(
+      revisions,
+      createInitialDemoRevisions()
+    );
+
+    const totalAdded =
+      sessionMerge.addedCount +
+      planMerge.addedCount +
+      examMerge.addedCount +
+      revisionMerge.addedCount;
+
+    if (totalAdded === 0) {
+      setDemoActionNotice(
+        'Demo Data is already loaded — repeated clicks do not create duplicate records.'
+      );
+      setShowLoadDemoConfirm(false);
+      return;
+    }
+
+    if (sessionMerge.addedCount > 0) setSessions(sessionMerge.merged);
+    if (planMerge.addedCount > 0) setWeeklyPlan(planMerge.merged);
+    if (examMerge.addedCount > 0) setExams(examMerge.merged);
+    if (revisionMerge.addedCount > 0) setRevisions(revisionMerge.merged);
+
+    setShowLoadDemoConfirm(false);
+    setDemoActionNotice(
+      hasRealUserRecords
+        ? `Demo Data loaded alongside your existing saved records (${sessionMerge.addedCount} fictional example ${
+            sessionMerge.addedCount === 1 ? 'session' : 'sessions'
+          } added; your personal records were preserved).`
+        : 'Demo Data loaded with fictional example sessions, weekly blocks, exams, and revisions to preview charts, weekly goals, and Smart Alerts.'
+    );
+  };
+
+  const handleRequestLoadDemoData = () => {
+    const sessionMerge = mergeDemoItemsById(sessions, createInitialSessions());
+    const planMerge = mergeDemoItemsById(weeklyPlan, createInitialWeeklyPlan());
+    const examMerge = mergeDemoItemsById(exams, createInitialDemoExams());
+    const revisionMerge = mergeDemoItemsById(
+      revisions,
+      createInitialDemoRevisions()
+    );
+    const totalMissing =
+      sessionMerge.addedCount +
+      planMerge.addedCount +
+      examMerge.addedCount +
+      revisionMerge.addedCount;
+
+    if (totalMissing === 0) {
+      setDemoActionNotice(
+        'Demo Data is already loaded — repeated clicks do not create duplicate records.'
+      );
+      return;
+    }
+
+    if (hasAnyDashboardRecords) {
+      setShowLoadDemoConfirm(true);
+      return;
+    }
+
+    executeLoadDemoData();
+  };
+
+  const handleRemoveDemoDataOnly = () => {
+    const removedCount = demoSessionCount;
+    setSessions((prev) => filterOutSampleItems(prev));
+    setWeeklyPlan((prev) => filterOutSampleItems(prev));
+    setExams((prev) => filterOutSampleItems(prev));
+    setRevisions((prev) => filterOutSampleItems(prev));
+
+    setDemoActionNotice(
+      userSessionCount > 0
+        ? `Removed Demo Data (${removedCount} fictional ${
+            removedCount === 1 ? 'session' : 'sessions'
+          }). All ${userSessionCount} of your saved study ${
+            userSessionCount === 1 ? 'record' : 'records'
+          } remain untouched.`
+        : 'Demo Data removed. Your dashboard is clean and ready for your own study logs.'
+    );
   };
 
   const handleAddPlanItem = (
@@ -922,7 +1041,9 @@ export default function App() {
         onCloseMobile={() => setMobileMenuOpen(false)}
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
-        onResetDemoData={handleResetDemoData}
+        hasDemoData={hasDemoData}
+        onLoadDemoData={handleRequestLoadDemoData}
+        onRemoveDemoData={handleRemoveDemoDataOnly}
       />
 
       {/* Main Content Shell */}
@@ -949,6 +1070,13 @@ export default function App() {
               exams={exams}
               revisions={revisions}
               pomodoro={pomodoroController}
+              hasDemoData={hasDemoData}
+              demoSessionCount={demoSessionCount}
+              userSessionCount={userSessionCount}
+              demoActionNotice={demoActionNotice}
+              onDismissDemoNotice={() => setDemoActionNotice('')}
+              onLoadDemoData={handleRequestLoadDemoData}
+              onRemoveDemoData={handleRemoveDemoDataOnly}
               onSkipProfile={handleSkipStudentProfile}
               onQuickLogSession={(subj, topic) =>
                 handleQuickLogSession(subj, topic)
@@ -965,10 +1093,15 @@ export default function App() {
               studentProfile={studentProfile}
               prefillSubject={trackerPrefill.subject}
               prefillTopic={trackerPrefill.topic}
+              hasDemoData={hasDemoData}
+              demoSessionCount={demoSessionCount}
+              demoActionNotice={demoActionNotice}
+              onDismissDemoNotice={() => setDemoActionNotice('')}
               onAddSession={handleAddSession}
               onUpdateSession={handleUpdateSession}
               onDeleteSession={handleDeleteSession}
-              onResetDemoData={handleResetDemoData}
+              onLoadDemoData={handleRequestLoadDemoData}
+              onRemoveDemoData={handleRemoveDemoDataOnly}
               onClearAllSessions={handleClearAllSessions}
               onNavigate={navigateTo}
               pomodoro={pomodoroController}
@@ -1082,6 +1215,86 @@ export default function App() {
           onSaveSession={handleSavePomodoroPrompt}
           onSkip={handleSkipPomodoroPrompt}
         />
+      )}
+
+      {/* Existing Records Confirmation Dialog Before Loading Demo Data */}
+      {showLoadDemoConfirm && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="load-demo-confirm-title"
+        >
+          <div
+            className="fixed inset-0 bg-slate-900/25 backdrop-blur-md"
+            onClick={() => setShowLoadDemoConfirm(false)}
+            aria-hidden="true"
+          />
+          <div className="relative z-10 w-full max-w-md rounded-2xl liquid-glass-modal p-6 space-y-4">
+            <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-900/[0.08]">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-amber-100/90 border border-amber-200 flex items-center justify-center text-amber-700 shrink-0">
+                  <AlertTriangle className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <div>
+                  <h3
+                    id="load-demo-confirm-title"
+                    className="font-display text-base font-semibold text-slate-900"
+                  >
+                    Load Demo Data Alongside Existing Records?
+                  </h3>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowLoadDemoConfirm(false)}
+                aria-label="Close confirmation dialog"
+                className="p-1.5 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-white/70 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-2.5 text-sm text-slate-700 leading-relaxed">
+              <p>
+                Your workspace already contains saved records (
+                <strong className="text-slate-900">
+                  {userSessionCount} user{' '}
+                  {userSessionCount === 1 ? 'session' : 'sessions'}
+                </strong>
+                {weeklyPlan.length + exams.length + revisions.length > 0
+                  ? ' plus planner/exam/revision entries'
+                  : ''}
+                ).
+              </p>
+              <p>
+                Loading Demo Data will safely <strong>add</strong> fictional
+                sample entries labeled <strong>Demo Data</strong> so you can
+                preview charts and Smart Alerts. Your existing user data, goals,
+                and settings will <strong>not</strong> be overwritten or
+                deleted, and you can remove only Demo Data anytime.
+              </p>
+            </div>
+
+            <div className="pt-3 border-t border-slate-900/[0.08] flex flex-wrap items-center justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={() => setShowLoadDemoConfirm(false)}
+                className="px-4 py-2 rounded-xl border border-slate-900/10 bg-white/75 hover:bg-white text-sm font-medium text-slate-700 hover:text-slate-950 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={executeLoadDemoData}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl liquid-glass-btn-primary text-white text-sm font-semibold cursor-pointer"
+              >
+                <Database className="w-4 h-4" aria-hidden="true" />
+                Load Demo Data Safely
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

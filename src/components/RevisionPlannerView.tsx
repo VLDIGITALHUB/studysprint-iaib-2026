@@ -137,6 +137,7 @@ export function RevisionPlannerView({
         onUpdateRevision({
           ...existing,
           ...validation.normalized,
+          isSample: false,
           updatedAt: Date.now(),
         });
         setFormSuccess(
@@ -842,6 +843,11 @@ export function RevisionPlannerView({
                                 {item.topic}
                               </h4>
                               {renderDateBadge(item)}
+                              {item.isSample && (
+                                <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-100/90 text-amber-900 border border-amber-300/80">
+                                  Demo Data
+                                </span>
+                              )}
                             </div>
 
                             <div className="mt-1 flex flex-wrap items-center gap-2.5 text-xs text-slate-600">

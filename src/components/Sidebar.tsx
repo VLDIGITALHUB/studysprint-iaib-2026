@@ -4,6 +4,7 @@ import {
   BookOpen,
   CalendarRange,
   Compass,
+  Database,
   LayoutDashboard,
   PanelLeftClose,
   PanelLeftOpen,
@@ -22,7 +23,9 @@ interface SidebarProps {
   onCloseMobile: () => void;
   collapsed: boolean;
   onToggleCollapse: () => void;
-  onResetDemoData: () => void;
+  hasDemoData: boolean;
+  onLoadDemoData: () => void;
+  onRemoveDemoData: () => void;
 }
 
 const PRIMARY_NAV_ITEMS: Array<{
@@ -117,7 +120,9 @@ export function Sidebar({
   onCloseMobile,
   collapsed,
   onToggleCollapse,
-  onResetDemoData,
+  hasDemoData,
+  onLoadDemoData,
+  onRemoveDemoData,
 }: SidebarProps) {
   const goalPct = Math.min(
     100,
@@ -273,18 +278,33 @@ export function Sidebar({
               Adjust goal
             </button>
           </div>
-          <div className="mt-3 pt-3 border-t border-slate-900/[0.08] flex items-center justify-between text-[11px] text-slate-500">
-            <span>Local browser save</span>
-            <button
-              type="button"
-              onClick={() => {
-                onResetDemoData();
-                onCloseMobile();
-              }}
-              className="text-slate-600 hover:text-slate-900 font-medium transition-colors cursor-pointer"
-            >
-              Reset demo data
-            </button>
+          <div className="mt-3 pt-3 border-t border-slate-900/[0.08] flex items-center justify-between gap-2 text-[11px] text-slate-500">
+            <span>Local save</span>
+            <div className="flex items-center gap-2">
+              {hasDemoData && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onRemoveDemoData();
+                    onCloseMobile();
+                  }}
+                  className="text-amber-700 hover:text-amber-900 font-medium transition-colors cursor-pointer"
+                >
+                  Remove demo
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  onLoadDemoData();
+                  onCloseMobile();
+                }}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-100 hover:bg-amber-200 border border-amber-400 text-amber-950 font-semibold shadow-xs ring-1 ring-amber-300/60 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <Database className="w-3 h-3 text-amber-700" aria-hidden="true" />
+                Load demo data
+              </button>
+            </div>
           </div>
         </div>
       )}

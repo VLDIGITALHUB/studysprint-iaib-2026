@@ -407,6 +407,16 @@ export function WeeklyPlannerView({
                       <span className="font-mono tabular-nums text-slate-600">
                         {item.plannedMinutes} min
                       </span>
+                      {item.isSample && (
+                        <>
+                          <span className="text-slate-400" aria-hidden="true">
+                            ·
+                          </span>
+                          <span className="text-[11px] font-semibold text-amber-700">
+                            Demo Data
+                          </span>
+                        </>
+                      )}
                     </div>
 
                     <p

@@ -144,6 +144,7 @@ export interface ExamItem {
   status: PrepStatus;
   createdAt: number;
   updatedAt: number;
+  isSample?: boolean;
 }
 
 export type RevisionStatus = 'Pending' | 'Completed';
@@ -157,6 +158,7 @@ export interface RevisionItem {
   status: RevisionStatus;
   createdAt: number;
   updatedAt: number;
+  isSample?: boolean;
 }
 
 export interface CalendarDayActivity {
@@ -275,4 +277,5 @@ export interface WeeklyPlanItem {
   plannedMinutes: number;
   completed: boolean;
   createdAt: number;
+  isSample?: boolean;
 }

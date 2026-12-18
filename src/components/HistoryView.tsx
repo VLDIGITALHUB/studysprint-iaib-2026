@@ -1,4 +1,6 @@
 import {
+  Database,
+  Info,
   Pencil,
   Plus,
   RotateCcw,
@@ -20,9 +22,14 @@ import { StarRating } from './StarRating';
 
 interface HistoryViewProps {
   sessions: StudySession[];
+  hasDemoData: boolean;
+  demoSessionCount: number;
+  demoActionNotice?: string;
+  onDismissDemoNotice?: () => void;
   onUpdateSession: (updated: StudySession) => void;
   onDeleteSession: (id: string) => void;
-  onResetDemoData: () => void;
+  onLoadDemoData: () => void;
+  onRemoveDemoData: () => void;
   onClearAllSessions: () => void;
   onNavigate: (page: NavigationTarget) => void;
 }
@@ -32,9 +39,14 @@ type OriginFilter = 'all' | 'user' | 'sample';
 
 export function HistoryView({
   sessions,
+  hasDemoData,
+  demoSessionCount,
+  demoActionNotice,
+  onDismissDemoNotice,
   onUpdateSession,
   onDeleteSession,
-  onResetDemoData,
+  onLoadDemoData,
+  onRemoveDemoData,
   onClearAllSessions,
   onNavigate,
 }: HistoryViewProps) {
@@ -195,6 +207,28 @@ export function HistoryView({
 
   return (
     <div className="space-y-6">
+      {demoActionNotice && (
+        <div
+          role="status"
+          className="rounded-2xl liquid-glass-card px-5 py-3.5 flex items-center justify-between gap-3 border-blue-200/80 bg-blue-50/40"
+        >
+          <div className="flex items-center gap-2.5 text-xs sm:text-sm text-slate-800">
+            <Info className="w-4 h-4 text-blue-600 shrink-0" aria-hidden="true" />
+            <span>{demoActionNotice}</span>
+          </div>
+          {onDismissDemoNotice && (
+            <button
+              type="button"
+              onClick={onDismissDemoNotice}
+              aria-label="Dismiss status notice"
+              className="p-1 rounded-lg text-slate-500 hover:text-slate-900 cursor-pointer shrink-0"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Filter & Search Bar */}
       <section className="rounded-2xl liquid-glass-card p-5 sm:p-6 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
@@ -338,7 +372,7 @@ export function HistoryView({
                 [
                   { id: 'all', label: 'All Records' },
                   { id: 'user', label: 'Saved' },
-                  { id: 'sample', label: 'Sample' },
+                  { id: 'sample', label: 'Demo Data' },
                 ] as const
               ).map((tab) => {
                 const active = originFilter === tab.id;
@@ -392,14 +426,29 @@ export function HistoryView({
           Showing newest sessions first{' '}
           <span className="text-slate-400 mx-1">·</span> Persisted locally in your browser
         </span>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
-            onClick={onResetDemoData}
-            className="text-slate-600 hover:text-slate-950 font-medium transition-colors cursor-pointer whitespace-nowrap"
+            onClick={onLoadDemoData}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 border border-amber-400 text-amber-950 font-semibold shadow-xs ring-1 ring-amber-300/60 transition-colors cursor-pointer whitespace-nowrap"
           >
-            Reset demo data
+            <Database className="w-3.5 h-3.5 text-amber-700" aria-hidden="true" />
+            Load demo data
           </button>
+          {(hasDemoData || demoSessionCount > 0) && (
+            <>
+              <span className="text-slate-400" aria-hidden="true">
+                ·
+              </span>
+              <button
+                type="button"
+                onClick={onRemoveDemoData}
+                className="text-amber-700 hover:text-amber-900 font-medium transition-colors cursor-pointer whitespace-nowrap"
+              >
+                Remove demo data only
+              </button>
+            </>
+          )}
           {sessions.length > 0 && (
             <>
               <span className="text-slate-400" aria-hidden="true">
@@ -451,7 +500,7 @@ export function HistoryView({
             </h3>
             <p className="mt-2 text-sm text-slate-600">
               {sessions.length === 0
-                ? 'Log your first focused study session or restore the sample dataset to explore analytics.'
+                ? 'Log your first focused study session or load Demo Data to preview fictional example records.'
                 : 'Try clearing your topic search or adjusting the subject and date range filters.'}
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -467,10 +516,10 @@ export function HistoryView({
                   </button>
                   <button
                     type="button"
-                    onClick={onResetDemoData}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl liquid-glass-segment hover:bg-white/80 text-slate-800 text-sm font-medium transition-colors cursor-pointer whitespace-nowrap"
+                    onClick={onLoadDemoData}
+                    className="inline-flex items-center gap-2 px-4.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 border border-amber-600 text-white text-sm font-bold shadow-md shadow-amber-500/25 ring-2 ring-amber-300/70 transition-all cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                   >
-                    <RotateCcw className="w-4 h-4" aria-hidden="true" />
+                    <Database className="w-4 h-4 text-white" aria-hidden="true" />
                     Load Demo Data
                   </button>
                 </>
@@ -514,10 +563,10 @@ export function HistoryView({
                           <span className="text-slate-400 mx-1.5">·</span>
                           <span
                             className={
-                              session.isSample ? 'text-slate-500' : 'text-slate-900 font-medium'
+                              session.isSample ? 'text-amber-700 font-semibold' : 'text-slate-900 font-medium'
                             }
                           >
-                            {session.isSample ? 'Sample' : 'Saved'}
+                            {session.isSample ? 'Demo Data' : 'Saved'}
                           </span>
                         </td>
                         <td className="py-4 px-4 whitespace-nowrap">
@@ -624,10 +673,10 @@ export function HistoryView({
                           <span aria-hidden="true">·</span>
                           <span
                             className={
-                              session.isSample ? 'text-slate-500' : 'text-slate-900 font-medium'
+                              session.isSample ? 'text-amber-700 font-semibold' : 'text-slate-900 font-medium'
                             }
                           >
-                            {session.isSample ? 'Sample' : 'Saved'}
+                            {session.isSample ? 'Demo Data' : 'Saved'}
                           </span>
                         </div>
                         <h4 className="mt-1.5 text-sm font-medium text-slate-900">

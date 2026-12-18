@@ -196,9 +196,9 @@ StudySprint is a **100% client-side application**—no user accounts, backend se
 | `studysprint.exams.v1` | Multi-exam countdown schedules, descriptions, and per-subject preparation statuses |
 | `studysprint.revisions.v1` | Scheduled revision tasks, next revision dates, notes, and completion status |
 
-- **First-Run Seeding**: On initial load, StudySprint populates fictional sample sessions, weekly plan blocks, and an exam countdown milestone so analytics work immediately without collecting personal information.
+- **Empty Dashboard by Default**: First-time users start with a clean empty dashboard with zero preloaded demo entries. Users can log their own sessions right away or click **Load Demo Data** on the empty dashboard to explore realistic fictional examples labeled `Demo Data`.
 - **Corruption Recovery**: All `localStorage` loaders validate stored schemas and fall back gracefully to clean defaults if storage data is malformed or unavailable.
-- **Workspace Controls**: Users can click **Reset demo data** (in the Sidebar or Study History) to restore default sample records, or **Clear all records** to start from a clean slate.
+- **Non-Destructive Demo Controls**: Clicking **Load Demo Data** merges fictional example entries without overwriting or deleting existing user records (prompting for confirmation whenever records already exist and preventing duplicates on repeated clicks), and **Remove Demo Data** safely clears only demo entries while preserving all user-created records.
 
 ---
 

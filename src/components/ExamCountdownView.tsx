@@ -142,6 +142,7 @@ export function ExamCountdownView({
         onUpdateExam({
           ...existing,
           ...validation.normalized,
+          isSample: false,
           updatedAt: Date.now(),
         });
         setFormSuccess(`Updated "${validation.normalized.name}".`);
@@ -644,6 +645,11 @@ export function ExamCountdownView({
                               <h4 className="font-display text-lg font-semibold text-slate-900">
                                 {exam.name}
                               </h4>
+                              {exam.isSample && (
+                                <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-100/90 text-amber-900 border border-amber-300/80">
+                                  Demo Data
+                                </span>
+                              )}
                               {isToday && (
                                 <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-100 text-rose-800 border border-rose-200">
                                   Exam Day Today

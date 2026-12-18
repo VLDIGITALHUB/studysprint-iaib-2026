@@ -1,7 +1,4 @@
 import {
-  addDaysISO,
-  createInitialSessions,
-  createInitialWeeklyPlan,
   GRADE_LEVEL_OPTIONS,
   isValidLocalISODate,
   LEARNING_STYLE_OPTIONS,
@@ -163,25 +160,20 @@ function getStorage(): Storage | null {
 
 export function loadSessionsFromStorage(): StudySession[] {
   const storage = getStorage();
-  if (!storage) return createInitialSessions();
+  if (!storage) return [];
 
   try {
     const raw = storage.getItem(STORAGE_KEYS.SESSIONS);
     if (raw === null) {
-      const initial = createInitialSessions();
-      saveSessionsToStorage(initial);
-      return initial;
+      return [];
     }
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) {
-      throw new Error('Stored sessions payload is not an array');
+      return [];
     }
-    const validItems = parsed.filter(isValidStoredSession);
-    return validItems;
+    return parsed.filter(isValidStoredSession);
   } catch {
-    const fallback = createInitialSessions();
-    saveSessionsToStorage(fallback);
-    return fallback;
+    return [];
   }
 }
 
@@ -270,10 +262,10 @@ export function saveReadAlertsToStorage(ids: string[]): void {
   }
 }
 
-export function getDefaultPreferences(today = new Date()): UserPreferences {
+export function getDefaultPreferences(): UserPreferences {
   return {
-    examName: 'Systems & Algorithms Midterm',
-    examDate: addDaysISO(today, 18),
+    examName: '',
+    examDate: '',
     timerPresetMinutes: 25,
     shortBreakMinutes: 5,
     longBreakMinutes: 15,
@@ -295,17 +287,14 @@ function clampInt(
   return rounded;
 }
 
-export function loadPreferencesFromStorage(
-  today = new Date()
-): UserPreferences {
-  const defaults = getDefaultPreferences(today);
+export function loadPreferencesFromStorage(): UserPreferences {
+  const defaults = getDefaultPreferences();
   const storage = getStorage();
   if (!storage) return defaults;
 
   try {
     const raw = storage.getItem(STORAGE_KEYS.PREFERENCES);
     if (raw === null) {
-      savePreferencesToStorage(defaults);
       return defaults;
     }
     const parsed = JSON.parse(raw) as Partial<UserPreferences>;
@@ -448,24 +437,20 @@ function isValidStoredPlanItem(item: unknown): item is WeeklyPlanItem {
 
 export function loadWeeklyPlanFromStorage(): WeeklyPlanItem[] {
   const storage = getStorage();
-  if (!storage) return createInitialWeeklyPlan();
+  if (!storage) return [];
 
   try {
     const raw = storage.getItem(STORAGE_KEYS.WEEKLY_PLAN);
     if (raw === null) {
-      const initial = createInitialWeeklyPlan();
-      saveWeeklyPlanToStorage(initial);
-      return initial;
+      return [];
     }
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) {
-      throw new Error('Stored weekly plan payload is not an array');
+      return [];
     }
     return parsed.filter(isValidStoredPlanItem);
   } catch {
-    const fallback = createInitialWeeklyPlan();
-    saveWeeklyPlanToStorage(fallback);
-    return fallback;
+    return [];
   }
 }
 
@@ -1273,4 +1258,25 @@ export function saveRevisionsToStorage(items: RevisionItem[]): void {
   } catch {
     // Ignore write failures
   }
+}
+
+export function mergeDemoItemsById<T extends { id: string }>(
+  existing: T[],
+  demoItems: T[]
+): { merged: T[]; addedCount: number } {
+  const existingIds = new Set(existing.map((item) => item.id));
+  const missingDemo = demoItems.filter((item) => !existingIds.has(item.id));
+  if (missingDemo.length === 0) {
+    return { merged: existing, addedCount: 0 };
+  }
+  return {
+    merged: [...existing, ...missingDemo],
+    addedCount: missingDemo.length,
+  };
+}
+
+export function filterOutSampleItems<T extends { isSample?: boolean }>(
+  items: T[]
+): T[] {
+  return items.filter((item) => !item.isSample);
 }

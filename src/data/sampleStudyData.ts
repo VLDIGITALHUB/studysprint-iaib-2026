@@ -105,6 +105,7 @@ export function createInitialWeeklyPlan(now = Date.now()): WeeklyPlanItem[] {
       plannedMinutes: 60,
       completed: true,
       createdAt: now - 4000,
+      isSample: true,
     },
     {
       id: 'plan-102',
@@ -114,6 +115,7 @@ export function createInitialWeeklyPlan(now = Date.now()): WeeklyPlanItem[] {
       plannedMinutes: 75,
       completed: false,
       createdAt: now - 3000,
+      isSample: true,
     },
     {
       id: 'plan-103',
@@ -123,6 +125,7 @@ export function createInitialWeeklyPlan(now = Date.now()): WeeklyPlanItem[] {
       plannedMinutes: 45,
       completed: false,
       createdAt: now - 2000,
+      isSample: true,
     },
     {
       id: 'plan-104',
@@ -132,6 +135,7 @@ export function createInitialWeeklyPlan(now = Date.now()): WeeklyPlanItem[] {
       plannedMinutes: 60,
       completed: false,
       createdAt: now - 1000,
+      isSample: true,
     },
   ];
 }
@@ -437,6 +441,66 @@ export function createInitialSessions(today = new Date()): StudySession[] {
   ];
 
   return baseSessions.map((session) => ({ ...session, isSample: true }));
+}
+
+export function createInitialDemoExams(today = new Date()): ExamItem[] {
+  const now = today.getTime();
+  return [
+    {
+      id: 'demo-exam-101',
+      name: 'Linear Algebra Diagnostic Quiz',
+      date: addDaysISO(today, 6),
+      subjects: [{ subject: 'Linear Algebra', status: 'In Progress' }],
+      description: 'Sample exam entry — covers eigenvalues, SVD, and orthogonality.',
+      status: 'In Progress',
+      createdAt: now - 5000,
+      updatedAt: now - 5000,
+      isSample: true,
+    },
+    {
+      id: 'demo-exam-102',
+      name: 'Systems & Algorithms Midterm',
+      date: addDaysISO(today, 18),
+      subjects: [
+        { subject: 'Algorithms & Data Structures', status: 'Completed' },
+        { subject: 'Operating Systems', status: 'In Progress' },
+        { subject: 'Database Systems', status: 'Not Started' },
+      ],
+      description: 'Sample cumulative midterm spanning core CS topics.',
+      status: 'In Progress',
+      createdAt: now - 4000,
+      updatedAt: now - 4000,
+      isSample: true,
+    },
+  ];
+}
+
+export function createInitialDemoRevisions(today = new Date()): RevisionItem[] {
+  const now = today.getTime();
+  return [
+    {
+      id: 'demo-rev-101',
+      subject: 'Operating Systems',
+      topic: 'Multi-Level Page Tables & TLB Shootdowns',
+      nextRevisionDate: addDaysISO(today, 0),
+      notes: 'Sample revision task — focus on page-walk latency calculations.',
+      status: 'Pending',
+      createdAt: now - 3000,
+      updatedAt: now - 3000,
+      isSample: true,
+    },
+    {
+      id: 'demo-rev-102',
+      subject: 'Computer Networks',
+      topic: 'TCP Congestion Control (CUBIC & BBR)',
+      nextRevisionDate: addDaysISO(today, 2),
+      notes: 'Sample revision task — compare cwnd growth phases.',
+      status: 'Pending',
+      createdAt: now - 2000,
+      updatedAt: now - 2000,
+      isSample: true,
+    },
+  ];
 }
 
 export function getDaysDifferenceISO(

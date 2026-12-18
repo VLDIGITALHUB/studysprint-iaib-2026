@@ -19,10 +19,15 @@ interface StudyWorkspaceViewProps {
   studentProfile: StudentProfile;
   prefillSubject?: string;
   prefillTopic?: string;
+  hasDemoData: boolean;
+  demoSessionCount: number;
+  demoActionNotice?: string;
+  onDismissDemoNotice?: () => void;
   onAddSession: (session: Omit<StudySession, 'id' | 'createdAt'>) => void;
   onUpdateSession: (updated: StudySession) => void;
   onDeleteSession: (id: string) => void;
-  onResetDemoData: () => void;
+  onLoadDemoData: () => void;
+  onRemoveDemoData: () => void;
   onClearAllSessions: () => void;
   onNavigate: (target: NavigationTarget) => void;
   pomodoro: PomodoroControlProps;
@@ -35,10 +40,15 @@ export function StudyWorkspaceView({
   studentProfile,
   prefillSubject,
   prefillTopic,
+  hasDemoData,
+  demoSessionCount,
+  demoActionNotice,
+  onDismissDemoNotice,
   onAddSession,
   onUpdateSession,
   onDeleteSession,
-  onResetDemoData,
+  onLoadDemoData,
+  onRemoveDemoData,
   onClearAllSessions,
   onNavigate,
   pomodoro,
@@ -135,9 +145,14 @@ export function StudyWorkspaceView({
       ) : (
         <HistoryView
           sessions={sessions}
+          hasDemoData={hasDemoData}
+          demoSessionCount={demoSessionCount}
+          demoActionNotice={demoActionNotice}
+          onDismissDemoNotice={onDismissDemoNotice}
           onUpdateSession={onUpdateSession}
           onDeleteSession={onDeleteSession}
-          onResetDemoData={onResetDemoData}
+          onLoadDemoData={onLoadDemoData}
+          onRemoveDemoData={onRemoveDemoData}
           onClearAllSessions={onClearAllSessions}
           onNavigate={onNavigate}
         />

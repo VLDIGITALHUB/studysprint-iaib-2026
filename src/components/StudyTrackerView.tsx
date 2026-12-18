@@ -429,8 +429,8 @@ export function StudyTrackerView({
                       <td className="py-3.5 px-6 font-mono text-xs tabular-nums text-slate-600 whitespace-nowrap">
                         {formatDisplayDate(session.date)}
                         <span className="text-slate-400 mx-1.5">·</span>
-                        <span className={session.isSample ? 'text-slate-500' : 'text-slate-900 font-medium'}>
-                          {session.isSample ? 'Sample' : 'Saved'}
+                        <span className={session.isSample ? 'text-amber-700 font-semibold' : 'text-slate-900 font-medium'}>
+                          {session.isSample ? 'Demo Data' : 'Saved'}
                         </span>
                       </td>
                       <td className="py-3.5 px-4 whitespace-nowrap">
@@ -471,8 +471,8 @@ export function StudyTrackerView({
                     <span className="font-mono tabular-nums">
                       {formatDisplayDate(session.date)}{' '}
                       <span className="text-slate-400">·</span>{' '}
-                      <span className={session.isSample ? 'text-slate-500' : 'text-slate-900 font-medium'}>
-                        {session.isSample ? 'Sample' : 'Saved'}
+                      <span className={session.isSample ? 'text-amber-700 font-semibold' : 'text-slate-900 font-medium'}>
+                        {session.isSample ? 'Demo Data' : 'Saved'}
                       </span>
                     </span>
                   </div>
