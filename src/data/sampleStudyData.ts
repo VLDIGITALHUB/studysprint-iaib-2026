@@ -1,6 +1,16 @@
 import {
+  AchievementItem,
+  CalendarDayActivity,
   DailyActivityPoint,
+  ExamItem,
+  LearningStyle,
+  PrepStatus,
+  ReportRangeMode,
+  RevisionItem,
   SmartAlert,
+  StreakSummary,
+  StudyReportData,
+  StudyReportSubjectRow,
   StudySession,
   SubjectSummary,
   WeekdayKey,
@@ -14,6 +24,52 @@ export const SUBJECT_OPTIONS: string[] = [
   'Database Systems',
   'Probability & Statistics',
   'Computer Networks',
+];
+
+export const GRADE_LEVEL_OPTIONS: string[] = [
+  'High School — Grade 9',
+  'High School — Grade 10',
+  'High School — Grade 11',
+  'High School — Grade 12',
+  'Undergraduate — Year 1',
+  'Undergraduate — Year 2',
+  'Undergraduate — Year 3',
+  'Undergraduate — Year 4',
+  'Graduate / Postgraduate',
+  'Competitive Exam / Certification',
+];
+
+export const LEARNING_STYLE_OPTIONS: Array<{
+  value: LearningStyle;
+  description: string;
+}> = [
+  {
+    value: 'Visual learning',
+    description: 'Diagrams, flowcharts, mind maps, and visual summaries',
+  },
+  {
+    value: 'Reading',
+    description: 'Textbooks, structured notes, papers, and written guides',
+  },
+  {
+    value: 'Listening',
+    description: 'Lectures, audio explanations, and verbal discussions',
+  },
+  {
+    value: 'Practical learning',
+    description: 'Hands-on labs, coding drills, and practice problems',
+  },
+];
+
+export const SKILL_SUGGESTION_OPTIONS: string[] = [
+  'Problem Solving',
+  'Programming & Coding',
+  'Data Analysis',
+  'Technical Writing',
+  'Time Management',
+  'Research Methods',
+  'Public Speaking',
+  'Applied Mathematics',
 ];
 
 export const SUBJECT_COLOR_MAP: Record<string, string> = {
@@ -383,9 +439,53 @@ export function createInitialSessions(today = new Date()): StudySession[] {
   return baseSessions.map((session) => ({ ...session, isSample: true }));
 }
 
+export function getDaysDifferenceISO(
+  targetISODate: string,
+  baseDate = new Date()
+): number | null {
+  if (!isValidLocalISODate(targetISODate)) return null;
+  const baseMidnight = new Date(
+    baseDate.getFullYear(),
+    baseDate.getMonth(),
+    baseDate.getDate()
+  ).getTime();
+  const targetMidnight = parseISODateLocal(targetISODate).getTime();
+  return Math.round((targetMidnight - baseMidnight) / (1000 * 60 * 60 * 24));
+}
+
+export function calculateExamProgressPct(exam: Pick<ExamItem, 'subjects' | 'status'>): number {
+  if (exam.subjects.length === 0) {
+    if (exam.status === 'Completed') return 100;
+    if (exam.status === 'In Progress') return 50;
+    return 0;
+  }
+  const scoreMap: Record<PrepStatus, number> = {
+    'Not Started': 0,
+    'In Progress': 50,
+    Completed: 100,
+  };
+  const total = exam.subjects.reduce((acc, s) => acc + scoreMap[s.status], 0);
+  return Math.round(total / exam.subjects.length);
+}
+
+export function getValidSessionsForStreak(
+  sessions: StudySession[],
+  today = new Date()
+): StudySession[] {
+  const todayISO = formatLocalDateISO(today);
+  return sessions.filter(
+    (s) =>
+      isValidLocalISODate(s.date) &&
+      s.date <= todayISO &&
+      Number.isFinite(s.durationMinutes) &&
+      s.durationMinutes >= 1
+  );
+}
+
 export function calculateStreak(sessions: StudySession[], today = new Date()): number {
-  if (sessions.length === 0) return 0;
-  const studiedDates = new Set(sessions.map((s) => s.date));
+  const validSessions = getValidSessionsForStreak(sessions, today);
+  if (validSessions.length === 0) return 0;
+  const studiedDates = new Set(validSessions.map((s) => s.date));
   let streak = 0;
   let offset = 0;
 
@@ -400,6 +500,329 @@ export function calculateStreak(sessions: StudySession[], today = new Date()): n
   }
 
   return streak;
+}
+
+export function calculateLongestStreak(
+  sessions: StudySession[],
+  today = new Date()
+): number {
+  const validSessions = getValidSessionsForStreak(sessions, today);
+  if (validSessions.length === 0) return 0;
+  const sortedDates = Array.from(new Set(validSessions.map((s) => s.date))).sort();
+  let longest = 0;
+  let current = 0;
+  let prevDate: Date | null = null;
+
+  for (const iso of sortedDates) {
+    const dt = parseISODateLocal(iso);
+    if (prevDate) {
+      const diffDays = Math.round(
+        (dt.getTime() - prevDate.getTime()) / (1000 * 60 * 60 * 24)
+      );
+      current = diffDays === 1 ? current + 1 : 1;
+    } else {
+      current = 1;
+    }
+    if (current > longest) longest = current;
+    prevDate = dt;
+  }
+
+  return longest;
+}
+
+export function buildStreakSummary(
+  sessions: StudySession[],
+  today = new Date()
+): StreakSummary {
+  const validSessions = getValidSessionsForStreak(sessions, today);
+  const activeDateSet = new Set(validSessions.map((s) => s.date));
+  const totalValidMinutes = validSessions.reduce(
+    (acc, s) => acc + s.durationMinutes,
+    0
+  );
+  return {
+    currentStreak: calculateStreak(validSessions, today),
+    longestStreak: calculateLongestStreak(validSessions, today),
+    totalActiveDays: activeDateSet.size,
+    totalValidMinutes,
+    totalValidSessions: validSessions.length,
+  };
+}
+
+export function buildMonthlyActivityCalendar(
+  sessions: StudySession[],
+  year: number,
+  monthZeroIndexed: number,
+  today = new Date()
+): CalendarDayActivity[] {
+  const todayISO = formatLocalDateISO(today);
+  const validSessions = getValidSessionsForStreak(sessions, today);
+  const dayTotals = new Map<string, { minutes: number; count: number }>();
+
+  for (const s of validSessions) {
+    const curr = dayTotals.get(s.date) ?? { minutes: 0, count: 0 };
+    curr.minutes += s.durationMinutes;
+    curr.count += 1;
+    dayTotals.set(s.date, curr);
+  }
+
+  const firstOfMonth = new Date(year, monthZeroIndexed, 1);
+  const daysInMonth = new Date(year, monthZeroIndexed + 1, 0).getDate();
+  // Monday-based index (0 = Mon .. 6 = Sun)
+  const firstDowMon = (firstOfMonth.getDay() + 6) % 7;
+  const totalCells = Math.ceil((firstDowMon + daysInMonth) / 7) * 7;
+
+  const gridStart = new Date(year, monthZeroIndexed, 1 - firstDowMon);
+
+  return Array.from({ length: totalCells }, (_, idx) => {
+    const cellDate = new Date(
+      gridStart.getFullYear(),
+      gridStart.getMonth(),
+      gridStart.getDate() + idx
+    );
+    const iso = formatLocalDateISO(cellDate);
+    const inCurrentMonth =
+      cellDate.getFullYear() === year && cellDate.getMonth() === monthZeroIndexed;
+    const isFuture = iso > todayISO;
+    const totals = !isFuture ? dayTotals.get(iso) : undefined;
+
+    return {
+      date: iso,
+      dayOfMonth: cellDate.getDate(),
+      inCurrentMonth,
+      isToday: iso === todayISO,
+      isFuture,
+      totalMinutes: totals?.minutes ?? 0,
+      sessionCount: totals?.count ?? 0,
+      hasActivity: (totals?.minutes ?? 0) > 0,
+    };
+  });
+}
+
+export function evaluateAchievements(
+  sessions: StudySession[],
+  weeklyGoalHours: number,
+  today = new Date()
+): AchievementItem[] {
+  const validSessions = getValidSessionsForStreak(sessions, today);
+  const streakSummary = buildStreakSummary(validSessions, today);
+  const totalHours = Number((streakSummary.totalValidMinutes / 60).toFixed(1));
+  const bestStreak = Math.max(
+    streakSummary.currentStreak,
+    streakSummary.longestStreak
+  );
+
+  const weeklyRange = getLast7DaysRange(today);
+  const weeklyCompletedMinutes = validSessions
+    .filter(
+      (s) => s.date >= weeklyRange.startISO && s.date <= weeklyRange.endISO
+    )
+    .reduce((acc, s) => acc + s.durationMinutes, 0);
+  const goalStats = calculateWeeklyGoalStats(
+    weeklyCompletedMinutes,
+    weeklyGoalHours
+  );
+
+  const pct = (value: number, target: number) =>
+    value <= 0 ? 0 : Math.min(100, Math.round((value / target) * 100));
+
+  return [
+    {
+      id: 'ach-first-entry',
+      title: 'First Study Entry',
+      description: 'Log your first valid study session to begin tracking focus.',
+      criteriaLabel: 'At least 1 logged session',
+      unlocked: streakSummary.totalValidSessions >= 1,
+      progressText:
+        streakSummary.totalValidSessions >= 1
+          ? `${streakSummary.totalValidSessions} sessions logged`
+          : '0 / 1 session',
+      progressPct: pct(streakSummary.totalValidSessions, 1),
+      metricBadge: 'Starter',
+    },
+    {
+      id: 'ach-streak-3',
+      title: '3-Day Study Streak',
+      description: 'Maintain valid study activity for 3 consecutive calendar days.',
+      criteriaLabel: '3 consecutive active days',
+      unlocked: bestStreak >= 3,
+      progressText: `${Math.min(3, bestStreak)} / 3 days`,
+      progressPct: pct(bestStreak, 3),
+      metricBadge: 'Consistency',
+    },
+    {
+      id: 'ach-streak-7',
+      title: '7-Day Study Streak',
+      description: 'Sustain daily focused study across an entire 7-day week.',
+      criteriaLabel: '7 consecutive active days',
+      unlocked: bestStreak >= 7,
+      progressText: `${Math.min(7, bestStreak)} / 7 days`,
+      progressPct: pct(bestStreak, 7),
+      metricBadge: 'Momentum',
+    },
+    {
+      id: 'ach-hours-10',
+      title: '10 Hours Studied',
+      description: 'Accumulate 600 total minutes (10 hours) of logged study.',
+      criteriaLabel: '10.0 cumulative hours',
+      unlocked: streakSummary.totalValidMinutes >= 600,
+      progressText: `${Math.min(10, totalHours).toFixed(1)} / 10.0 hrs`,
+      progressPct: pct(streakSummary.totalValidMinutes, 600),
+      metricBadge: 'Depth',
+    },
+    {
+      id: 'ach-hours-25',
+      title: '25 Hours Studied',
+      description: 'Reach 1,500 total minutes (25 hours) of focused preparation.',
+      criteriaLabel: '25.0 cumulative hours',
+      unlocked: streakSummary.totalValidMinutes >= 1500,
+      progressText: `${Math.min(25, totalHours).toFixed(1)} / 25.0 hrs`,
+      progressPct: pct(streakSummary.totalValidMinutes, 1500),
+      metricBadge: 'Mastery',
+    },
+    {
+      id: 'ach-weekly-goal',
+      title: 'Weekly Goal Completed',
+      description: 'Complete 100% of your active 7-day weekly study target.',
+      criteriaLabel: `${goalStats.goalHours}h in rolling 7 days`,
+      unlocked: goalStats.isGoalMet,
+      progressText: `${goalStats.completedHours.toFixed(1)} / ${goalStats.goalHours} hrs`,
+      progressPct: goalStats.progressPct,
+      metricBadge: 'Target Met',
+    },
+  ];
+}
+
+export function buildStudyReportData(
+  sessions: StudySession[],
+  weeklyGoalHours: number,
+  mode: ReportRangeMode,
+  customStartISO = '',
+  customEndISO = '',
+  now = new Date()
+): StudyReportData {
+  let startDate: string;
+  let endDate: string;
+  let periodLabel: string;
+
+  if (mode === 'weekly') {
+    const r = getLast7DaysRange(now);
+    startDate = r.startISO;
+    endDate = r.endISO;
+    periodLabel = 'Weekly Report (Last 7 Days)';
+  } else if (mode === 'monthly') {
+    const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+    startDate = formatLocalDateISO(firstDay);
+    endDate = formatLocalDateISO(now);
+    const monthName = now.toLocaleDateString('en-US', {
+      month: 'long',
+      year: 'numeric',
+    });
+    periodLabel = `Monthly Report (${monthName} to Date)`;
+  } else {
+    const fallbackStart = addDaysISO(now, -29);
+    const fallbackEnd = formatLocalDateISO(now);
+    startDate = isValidLocalISODate(customStartISO) ? customStartISO : fallbackStart;
+    endDate = isValidLocalISODate(customEndISO) ? customEndISO : fallbackEnd;
+    if (startDate > endDate) {
+      const tmp = startDate;
+      startDate = endDate;
+      endDate = tmp;
+    }
+    periodLabel = 'Custom Date Range Report';
+  }
+
+  const matching = sessions.filter(
+    (s) =>
+      isValidLocalISODate(s.date) &&
+      s.date >= startDate &&
+      s.date <= endDate &&
+      Number.isFinite(s.durationMinutes) &&
+      s.durationMinutes >= 1
+  );
+
+  const totalMinutes = matching.reduce((acc, s) => acc + s.durationMinutes, 0);
+  const totalHours = Number((totalMinutes / 60).toFixed(1));
+  const sessionCount = matching.length;
+  const averageSessionMinutes =
+    sessionCount > 0 ? Math.round(totalMinutes / sessionCount) : 0;
+  const activeDaysCount = new Set(matching.map((s) => s.date)).size;
+
+  const overallAvgConfidence =
+    sessionCount > 0
+      ? Number(
+          (
+            matching.reduce((acc, s) => acc + s.confidence, 0) / sessionCount
+          ).toFixed(1)
+        )
+      : null;
+
+  const bySubject = new Map<string, StudySession[]>();
+  for (const s of matching) {
+    const list = bySubject.get(s.subject) ?? [];
+    list.push(s);
+    bySubject.set(s.subject, list);
+  }
+
+  const subjectRows: StudyReportSubjectRow[] = Array.from(bySubject.entries())
+    .map(([subject, items]) => {
+      const mins = items.reduce((acc, item) => acc + item.durationMinutes, 0);
+      const avgConf =
+        items.length > 0
+          ? Number(
+              (
+                items.reduce((acc, item) => acc + item.confidence, 0) / items.length
+              ).toFixed(1)
+            )
+          : null;
+      return {
+        subject,
+        totalMinutes: mins,
+        totalHours: Number((mins / 60).toFixed(1)),
+        sharePct: totalMinutes > 0 ? Math.round((mins / totalMinutes) * 100) : 0,
+        sessionCount: items.length,
+        avgConfidence: avgConf,
+        colorHex: getSubjectColor(subject),
+      };
+    })
+    .sort((a, b) => b.totalMinutes - a.totalMinutes);
+
+  const maxMinutes = subjectRows.length > 0 ? subjectRows[0].totalMinutes : 0;
+  const mostStudiedSubjects =
+    maxMinutes > 0
+      ? subjectRows
+          .filter((r) => r.totalMinutes === maxMinutes)
+          .map((r) => r.subject)
+      : [];
+
+  const goalStats = calculateWeeklyGoalStats(totalMinutes, weeklyGoalHours);
+  const weeklyGoalCompletionPct = mode === 'weekly' ? goalStats.progressPct : null;
+
+  return {
+    mode,
+    periodLabel,
+    startDate,
+    endDate,
+    generatedAtISO: formatLocalDateISO(now),
+    generatedDisplay: now.toLocaleString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+    }),
+    totalMinutes,
+    totalHours,
+    sessionCount,
+    averageSessionMinutes,
+    activeDaysCount,
+    weeklyGoalHours: goalStats.goalHours,
+    weeklyGoalCompletionPct,
+    mostStudiedSubjects,
+    mostStudiedMinutes: maxMinutes,
+    overallAvgConfidence,
+    subjectRows,
+  };
 }
 
 const WEEKDAY_SHORTS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
@@ -511,51 +934,159 @@ export function buildSmartAlerts(
   weeklyGoalHours: number,
   streak: number,
   examInfo?: { examName?: string; examDate?: string },
-  today = new Date()
+  today = new Date(),
+  exams: ExamItem[] = [],
+  revisions: RevisionItem[] = []
 ): SmartAlert[] {
   const alerts: SmartAlert[] = [];
+  const todayISO = formatLocalDateISO(today);
   const goalStats = calculateWeeklyGoalStats(
     weeklyCompletedMinutes,
     weeklyGoalHours
   );
 
-  // Date-based exam proximity alert (when an exam date is configured)
+  // Date-based exam proximity alerts (integrating both Exams list & Goals exam milestone without duplicates)
   const addExamDateAlert = () => {
+    const seenKeys = new Set<string>();
+
+    const pushExamReminder = (
+      idSuffix: string,
+      titleName: string,
+      dateStr: string
+    ) => {
+      if (!dateStr || !isValidLocalISODate(dateStr)) return;
+      const dedupeKey = `${titleName.toLowerCase()}::${dateStr}`;
+      if (seenKeys.has(dedupeKey)) return;
+      seenKeys.add(dedupeKey);
+
+      const daysUntil = getDaysDifferenceISO(dateStr, today);
+      if (daysUntil === null) return;
+
+      if (daysUntil === 0) {
+        alerts.push({
+          id: `alert-exam-date-${idSuffix}`,
+          category: 'revision',
+          priority: 'high',
+          title: `Exam day today: ${titleName}`,
+          description: `Scheduled for ${formatDisplayDate(
+            dateStr
+          )}. Do a calm, concise formula and key-concept review.`,
+          metricLabel: 'Today',
+          timestampLabel: 'Exam schedule',
+          actionLabel: 'Log Review',
+          targetRoute: 'exams',
+        });
+      } else if (daysUntil > 0 && daysUntil <= 30) {
+        alerts.push({
+          id: `alert-exam-date-${idSuffix}`,
+          category: daysUntil <= 7 ? 'shortfall' : 'revision',
+          priority: daysUntil <= 7 ? 'high' : 'medium',
+          title: `${daysUntil} ${daysUntil === 1 ? 'day' : 'days'} until ${titleName}`,
+          description: `Exam date is ${formatDisplayDate(
+            dateStr
+          )}. Allocate focused practice sprints toward lower-confidence subjects ahead of the deadline.`,
+          metricLabel: formatDisplayDate(dateStr),
+          timestampLabel: 'Exam schedule',
+          actionLabel: 'View Exam',
+          targetRoute: 'exams',
+        });
+      }
+    };
+
+    const upcomingTrackedExams = [...exams]
+      .filter((e) => e.status !== 'Completed')
+      .sort((a, b) => (a.date === b.date ? 0 : a.date < b.date ? -1 : 1));
+    for (const exam of upcomingTrackedExams) {
+      pushExamReminder(exam.id, exam.name, exam.date);
+    }
+
     const rawExamDate = examInfo?.examDate?.trim() ?? '';
-    if (!rawExamDate || !isValidLocalISODate(rawExamDate)) return;
-    const todayMidnight = new Date(
-      today.getFullYear(),
-      today.getMonth(),
-      today.getDate()
-    ).getTime();
-    const daysUntil = Math.round(
-      (parseISODateLocal(rawExamDate).getTime() - todayMidnight) /
-        (1000 * 60 * 60 * 24)
-    );
     const labelName = examInfo?.examName?.trim() || 'Upcoming Exam';
-    if (daysUntil === 0) {
+    if (rawExamDate) {
+      pushExamReminder(rawExamDate, labelName, rawExamDate);
+    }
+  };
+
+  // Date-based pending & overdue revision task reminders
+  const addRevisionScheduleAlerts = () => {
+    const pendingRevisions = [...revisions]
+      .filter((r) => r.status === 'Pending' && isValidLocalISODate(r.nextRevisionDate))
+      .sort((a, b) =>
+        a.nextRevisionDate === b.nextRevisionDate
+          ? a.createdAt - b.createdAt
+          : a.nextRevisionDate < b.nextRevisionDate
+          ? -1
+          : 1
+      );
+
+    const overdue = pendingRevisions.filter((r) => r.nextRevisionDate < todayISO);
+    const dueToday = pendingRevisions.filter((r) => r.nextRevisionDate === todayISO);
+    const dueSoon = pendingRevisions.filter((r) => {
+      const diff = getDaysDifferenceISO(r.nextRevisionDate, today);
+      return diff !== null && diff > 0 && diff <= 2;
+    });
+
+    if (overdue.length > 0) {
+      const first = overdue[0];
+      const daysLate = Math.abs(
+        getDaysDifferenceISO(first.nextRevisionDate, today) ?? 1
+      );
       alerts.push({
-        id: `alert-exam-date-${rawExamDate}`,
+        id: `alert-pending-rev-overdue-${first.id}`,
         category: 'revision',
-        title: `Exam day today: ${labelName}`,
-        description: `Scheduled for ${formatDisplayDate(
-          rawExamDate
-        )}. Do a calm, concise formula and key-concept review.`,
-        metricLabel: 'Today',
-        timestampLabel: 'Exam schedule',
+        priority: 'high',
+        title:
+          overdue.length === 1
+            ? `Overdue revision: ${first.topic}`
+            : `${overdue.length} overdue revisions — starting with ${first.topic}`,
+        description: `${first.subject} was scheduled for ${formatDisplayDate(
+          first.nextRevisionDate
+        )} (${daysLate} ${daysLate === 1 ? 'day' : 'days'} overdue). Review or reschedule it in Study Planner.`,
+        metricLabel: `${overdue.length} overdue`,
+        timestampLabel: 'Revision schedule',
+        subject: first.subject,
+        topic: `Revise: ${first.topic}`,
+        actionLabel: 'Open Revisions',
+        targetRoute: 'revisions',
+      });
+    }
+
+    if (dueToday.length > 0) {
+      const first = dueToday[0];
+      alerts.push({
+        id: `alert-pending-rev-today-${first.id}`,
+        category: 'revision',
+        priority: 'high',
+        title:
+          dueToday.length === 1
+            ? `Revision due today: ${first.topic}`
+            : `${dueToday.length} revisions due today (${first.subject})`,
+        description: `Scheduled for today (${formatDisplayDate(
+          todayISO
+        )}). Complete an active-recall review session to keep concepts fresh.`,
+        metricLabel: 'Due Today',
+        timestampLabel: 'Revision schedule',
+        subject: first.subject,
+        topic: `Revise: ${first.topic}`,
         actionLabel: 'Log Review',
       });
-    } else if (daysUntil > 0 && daysUntil <= 30) {
+    } else if (dueSoon.length > 0 && overdue.length === 0) {
+      const next = dueSoon[0];
+      const daysUntil = getDaysDifferenceISO(next.nextRevisionDate, today) ?? 1;
       alerts.push({
-        id: `alert-exam-date-${rawExamDate}`,
-        category: daysUntil <= 7 ? 'shortfall' : 'revision',
-        title: `${daysUntil} ${daysUntil === 1 ? 'day' : 'days'} until ${labelName}`,
-        description: `Exam date is ${formatDisplayDate(
-          rawExamDate
-        )}. Allocate focused practice sprints toward lower-confidence subjects ahead of the deadline.`,
-        metricLabel: formatDisplayDate(rawExamDate),
-        timestampLabel: 'Exam schedule',
-        actionLabel: 'Log Session',
+        id: `alert-pending-rev-soon-${next.id}`,
+        category: 'revision',
+        priority: 'medium',
+        title: `Upcoming revision in ${daysUntil} ${daysUntil === 1 ? 'day' : 'days'}: ${next.topic}`,
+        description: `${next.subject} is scheduled for ${formatDisplayDate(
+          next.nextRevisionDate
+        )}. Keep notes handy for a focused review block.`,
+        metricLabel: formatDisplayDate(next.nextRevisionDate),
+        timestampLabel: 'Revision schedule',
+        subject: next.subject,
+        topic: `Revise: ${next.topic}`,
+        actionLabel: 'Open Revisions',
+        targetRoute: 'revisions',
       });
     }
   };
@@ -564,6 +1095,7 @@ export function buildSmartAlerts(
     alerts.push({
       id: 'alert-empty-starter',
       category: 'neglected',
+      priority: 'medium',
       title: 'No study sessions recorded yet',
       description: `Log your first focused session to activate subject spacing alerts and track progress toward your ${goalStats.goalHours}-hour (${goalStats.goalTargetMinutes} min) weekly goal.`,
       metricLabel: '0 sessions',
@@ -575,6 +1107,7 @@ export function buildSmartAlerts(
     alerts.push({
       id: 'alert-goal-shortfall',
       category: 'shortfall',
+      priority: 'high',
       title: `${goalStats.goalHours.toFixed(1)} hrs (${goalStats.goalTargetMinutes} min) remaining to hit weekly goal`,
       description: `You have 0 of ${goalStats.goalTargetMinutes} target minutes completed over the last 7 days. Start with a 45-minute block to build early momentum.`,
       metricLabel: '0% complete',
@@ -583,6 +1116,7 @@ export function buildSmartAlerts(
     });
 
     addExamDateAlert();
+    addRevisionScheduleAlerts();
     return alerts;
   }
 
@@ -597,6 +1131,7 @@ export function buildSmartAlerts(
     alerts.push({
       id: `alert-neglected-${item.subject}`,
       category: 'neglected',
+      priority: (item.daysSinceLastStudied ?? 0) >= 5 ? 'high' : 'medium',
       title: `${item.subject} not studied in ${item.daysSinceLastStudied} days`,
       description: `It has been ${item.daysSinceLastStudied} days since your last ${item.subject} session (${formatDisplayDate(
         item.lastStudiedDate!
@@ -613,6 +1148,7 @@ export function buildSmartAlerts(
     alerts.push({
       id: `alert-neglected-${item.subject}`,
       category: 'neglected',
+      priority: 'medium',
       title: `${item.subject} has not been studied yet`,
       description: `No study sessions logged yet for ${item.subject}. Add a 45-minute starter block to build momentum.`,
       metricLabel: '0 sessions logged',
@@ -627,6 +1163,7 @@ export function buildSmartAlerts(
     alerts.push({
       id: 'alert-goal-shortfall',
       category: 'shortfall',
+      priority: 'high',
       title: `${goalStats.remainingHours.toFixed(1)} hrs (${goalStats.remainingMinutes} min) remaining to hit weekly goal`,
       description: `You have completed ${goalStats.completedHours.toFixed(1)} of ${goalStats.goalHours} target hours (${goalStats.completedMinutes} / ${goalStats.goalTargetMinutes} min) in the last 7 days. You need ${goalStats.remainingMinutes} more minutes to reach your target.`,
       metricLabel: `${goalStats.progressPct}% complete`,
@@ -637,6 +1174,7 @@ export function buildSmartAlerts(
     alerts.push({
       id: 'alert-achievement-goal',
       category: 'achievement',
+      priority: 'positive',
       title:
         goalStats.surplusMinutes > 0
           ? `Weekly study goal exceeded by ${goalStats.surplusHours.toFixed(1)} hrs`
@@ -654,8 +1192,9 @@ export function buildSmartAlerts(
     });
   }
 
-  // 3. Date-based exam schedule alert
+  // 3. Date-based exam schedule & pending/overdue revision alerts
   addExamDateAlert();
+  addRevisionScheduleAlerts();
 
   // 4. Revision reminders (low confidence sessions <= 2)
   const lowConfidenceSessions = [...sessions]
@@ -670,6 +1209,7 @@ export function buildSmartAlerts(
     alerts.push({
       id: `alert-revision-${topWeak.id}`,
       category: 'revision',
+      priority: 'medium',
       title: `Spaced repetition due: ${topWeak.topic}`,
       description: `You rated your confidence ${topWeak.confidence}/5 in ${topWeak.subject} on ${formatDisplayDate(
         topWeak.date
@@ -687,6 +1227,7 @@ export function buildSmartAlerts(
     alerts.push({
       id: 'alert-achievement-streak',
       category: 'achievement',
+      priority: 'positive',
       title: `${streak}-day study streak active`,
       description: `Consistent daily study habits beat last-minute cramming. You have maintained uninterrupted focus across ${streak} consecutive days.`,
       metricLabel: `${streak} days straight`,
@@ -699,6 +1240,7 @@ export function buildSmartAlerts(
     alerts.push({
       id: `alert-achievement-mastery-${highConfidenceSubject.subject}`,
       category: 'achievement',
+      priority: 'positive',
       title: `High mastery in ${highConfidenceSubject.subject}`,
       description: `Your average confidence sits at ${highConfidenceSubject.avgConfidence}/5 across ${highConfidenceSubject.sessionCount} sessions (${highConfidenceSubject.totalHours} hrs total).`,
       metricLabel: `${highConfidenceSubject.avgConfidence}/5 avg`,

@@ -1,21 +1,29 @@
-import { ArrowRight, CheckCircle2, Clock3, PlusCircle } from 'lucide-react';
-import { FormEvent, useEffect, useRef, useState } from 'react';
+import {
+  ArrowRight,
+  CheckCircle2,
+  Clock3,
+  PlusCircle,
+} from 'lucide-react';
+import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import {
   formatDisplayDate,
   formatLocalDateISO,
   getSubjectColor,
   SUBJECT_OPTIONS,
 } from '../data/sampleStudyData';
-import { NavPage, StudySession } from '../types/study';
-import { validateSessionInput } from '../utils/storage';
+import { NavigationTarget, StudentProfile, StudySession } from '../types/study';
+import { dedupeStringList, validateSessionInput } from '../utils/storage';
 import { StarRating } from './StarRating';
+import { SubjectPerformanceView } from './SubjectPerformanceView';
 
 interface StudyTrackerViewProps {
   sessions: StudySession[];
+  studentProfile: StudentProfile;
+  profileSubjects?: string[];
   prefillSubject?: string;
   prefillTopic?: string;
   onAddSession: (session: Omit<StudySession, 'id' | 'createdAt'>) => void;
-  onNavigate: (page: NavPage) => void;
+  onNavigate: (page: NavigationTarget) => void;
 }
 
 const DURATION_PRESETS = [25, 45, 60, 90, 120];
@@ -23,20 +31,27 @@ const CUSTOM_SUBJECT_VALUE = '__custom__';
 
 export function StudyTrackerView({
   sessions,
+  studentProfile,
+  profileSubjects = [],
   prefillSubject,
   prefillTopic,
   onAddSession,
   onNavigate,
 }: StudyTrackerViewProps) {
+  const availableSubjectOptions = useMemo(
+    () => dedupeStringList([...profileSubjects, ...SUBJECT_OPTIONS]),
+    [profileSubjects]
+  );
+
   const [date, setDate] = useState<string>(() => formatLocalDateISO(new Date()));
   const [subjectChoice, setSubjectChoice] = useState<string>(() => {
-    if (!prefillSubject) return SUBJECT_OPTIONS[0];
-    return SUBJECT_OPTIONS.includes(prefillSubject)
+    if (!prefillSubject) return availableSubjectOptions[0] ?? SUBJECT_OPTIONS[0];
+    return availableSubjectOptions.includes(prefillSubject)
       ? prefillSubject
       : CUSTOM_SUBJECT_VALUE;
   });
   const [customSubject, setCustomSubject] = useState<string>(() =>
-    prefillSubject && !SUBJECT_OPTIONS.includes(prefillSubject)
+    prefillSubject && !availableSubjectOptions.includes(prefillSubject)
       ? prefillSubject
       : ''
   );
@@ -47,9 +62,27 @@ export function StudyTrackerView({
   const [savedNotice, setSavedNotice] = useState<string>('');
   const lastSubmittedRef = useRef<{ key: string; at: number } | null>(null);
 
+  const applyPrefillAndScrollToForm = (subj?: string, top?: string) => {
+    if (subj) {
+      if (availableSubjectOptions.includes(subj)) {
+        setSubjectChoice(subj);
+        setCustomSubject('');
+      } else {
+        setSubjectChoice(CUSTOM_SUBJECT_VALUE);
+        setCustomSubject(subj);
+      }
+    }
+    if (top !== undefined) {
+      setTopic(top);
+    }
+    setErrorMsg('');
+    setSavedNotice('');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   useEffect(() => {
     if (prefillSubject) {
-      if (SUBJECT_OPTIONS.includes(prefillSubject)) {
+      if (availableSubjectOptions.includes(prefillSubject)) {
         setSubjectChoice(prefillSubject);
         setCustomSubject('');
       } else {
@@ -60,7 +93,7 @@ export function StudyTrackerView({
     if (prefillTopic) {
       setTopic(prefillTopic);
     }
-  }, [prefillSubject, prefillTopic]);
+  }, [prefillSubject, prefillTopic, availableSubjectOptions]);
 
   const effectiveSubject =
     subjectChoice === CUSTOM_SUBJECT_VALUE ? customSubject : subjectChoice;
@@ -193,7 +226,7 @@ export function StudyTrackerView({
                 <option value="" className="bg-white text-slate-500">
                   Select a subject...
                 </option>
-                {SUBJECT_OPTIONS.map((opt) => (
+                {availableSubjectOptions.map((opt) => (
                   <option key={opt} value={opt} className="bg-white text-slate-900">
                     {opt}
                   </option>
@@ -456,6 +489,14 @@ export function StudyTrackerView({
           </>
         )}
       </section>
+
+      {/* Subject Performance Section (Direct Single-Page View) */}
+      <SubjectPerformanceView
+        studentProfile={studentProfile}
+        sessions={sessions}
+        onQuickLogSession={(subj, top) => applyPrefillAndScrollToForm(subj, top)}
+        onNavigate={onNavigate}
+      />
     </div>
   );
 }

@@ -12,16 +12,26 @@ import {
   WEEKDAY_OPTIONS,
 } from '../data/sampleStudyData';
 import {
-  NavPage,
+  DailyActivityPoint,
+  NavigationTarget,
+  StudentProfile,
+  StudySession,
+  SubjectSummary,
   WeekdayKey,
   WeeklyPlanItem,
 } from '../types/study';
 import { validatePlanItemInput } from '../utils/storage';
+import { WeeklyStudyInsightsView } from './WeeklyStudyInsightsView';
 
 interface WeeklyPlannerViewProps {
   weeklyPlan: WeeklyPlanItem[];
   weeklyGoalHours: number;
   weeklyCompletedHours: number;
+  weeklyCompletedMinutes: number;
+  sessions: StudySession[];
+  weeklyActivity: DailyActivityPoint[];
+  subjectSummaries: SubjectSummary[];
+  studentProfile: StudentProfile;
   onAddPlanItem: (
     item: Omit<WeeklyPlanItem, 'id' | 'completed' | 'createdAt'>
   ) => void;
@@ -29,7 +39,7 @@ interface WeeklyPlannerViewProps {
   onDeletePlanItem: (id: string) => void;
   onClearCompletedPlanItems: () => void;
   onQuickLogSession: (subject?: string, topic?: string) => void;
-  onNavigate: (page: NavPage) => void;
+  onNavigate: (page: NavigationTarget) => void;
 }
 
 const CUSTOM_SUBJECT_VALUE = '__custom__';
@@ -48,6 +58,11 @@ export function WeeklyPlannerView({
   weeklyPlan,
   weeklyGoalHours,
   weeklyCompletedHours,
+  weeklyCompletedMinutes,
+  sessions,
+  weeklyActivity,
+  subjectSummaries,
+  studentProfile,
   onAddPlanItem,
   onTogglePlanItem,
   onDeletePlanItem,
@@ -108,7 +123,7 @@ export function WeeklyPlannerView({
   const completedPlanCount = weeklyPlan.filter((item) => item.completed).length;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Weekly Study Planner Card */}
       <section className="rounded-2xl liquid-glass-card p-6 sm:p-7 space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-slate-900/[0.08]">
@@ -429,6 +444,18 @@ export function WeeklyPlannerView({
           </div>
         )}
       </section>
+
+      {/* Weekly Study Insights Section (Direct Single-Page View) */}
+      <WeeklyStudyInsightsView
+        sessions={sessions}
+        weeklyActivity={weeklyActivity}
+        subjectSummaries={subjectSummaries}
+        weeklyCompletedMinutes={weeklyCompletedMinutes}
+        weeklyGoalHours={weeklyGoalHours}
+        studentProfile={studentProfile}
+        onQuickLogSession={onQuickLogSession}
+        onNavigate={onNavigate}
+      />
     </div>
   );
 }

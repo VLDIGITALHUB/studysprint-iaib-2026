@@ -14,7 +14,13 @@ import {
   isValidLocalISODate,
   parseISODateLocal,
 } from '../data/sampleStudyData';
-import { DailyActivityPoint, NavPage } from '../types/study';
+import {
+  DailyActivityPoint,
+  NavigationTarget,
+  PersonalLearningGoal,
+  StudentProfile,
+} from '../types/study';
+import { MyLearningGoalsView } from './MyLearningGoalsView';
 
 interface GoalsViewProps {
   weeklyGoalHours: number;
@@ -25,7 +31,16 @@ interface GoalsViewProps {
   examName: string;
   examDate: string;
   onUpdateExam: (examName: string, examDate: string) => void;
-  onNavigate: (page: NavPage) => void;
+  studentProfile: StudentProfile;
+  personalGoals: PersonalLearningGoal[];
+  onAddPersonalGoal: (goal: {
+    title: string;
+    subject: string;
+    targetDate: string;
+  }) => void;
+  onTogglePersonalGoal: (id: string) => void;
+  onDeletePersonalGoal: (id: string) => void;
+  onNavigate: (page: NavigationTarget) => void;
 }
 
 const GOAL_PRESETS = [15, 20, 25, 30, 35];
@@ -38,6 +53,11 @@ export function GoalsView({
   examName,
   examDate,
   onUpdateExam,
+  studentProfile,
+  personalGoals,
+  onAddPersonalGoal,
+  onTogglePersonalGoal,
+  onDeletePersonalGoal,
   onNavigate,
 }: GoalsViewProps) {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
@@ -560,20 +580,42 @@ export function GoalsView({
                 </div>
               </div>
 
-              <div className="lg:col-span-2 lg:text-right">
+              <div className="lg:col-span-2 lg:text-right flex flex-col lg:items-end gap-1.5">
                 <div className="text-xs text-slate-600">Countdown</div>
-                <div className="mt-1 font-display text-3xl font-bold text-slate-900 tabular-nums">
+                <div className="font-display text-3xl font-bold text-slate-900 tabular-nums">
                   {daysUntilExam === null
                     ? '—'
                     : daysUntilExam >= 0
                     ? `${daysUntilExam}d`
                     : 'Done'}
                 </div>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('exams')}
+                  className="text-xs font-semibold text-blue-600 hover:text-blue-700 cursor-pointer whitespace-nowrap"
+                >
+                  All exams &rarr;
+                </button>
               </div>
             </div>
           );
         })()}
       </section>
+
+      {/* My Learning Goals Section (Direct Single-Page View) */}
+      <MyLearningGoalsView
+        studentProfile={studentProfile}
+        weeklyGoalHours={weeklyGoalHours}
+        weeklyCompletedMinutes={weeklyCompletedMinutes}
+        personalGoals={personalGoals}
+        onAddPersonalGoal={onAddPersonalGoal}
+        onTogglePersonalGoal={onTogglePersonalGoal}
+        onDeletePersonalGoal={onDeletePersonalGoal}
+        onNavigate={onNavigate}
+        onSwitchToWeeklyGoals={() =>
+          window.scrollTo({ top: 0, behavior: 'smooth' })
+        }
+      />
     </div>
   );
 }

@@ -14,7 +14,7 @@ import {
   getSubjectColor,
   SUBJECT_OPTIONS,
 } from '../data/sampleStudyData';
-import { NavPage, StudySession } from '../types/study';
+import { NavigationTarget, StudySession } from '../types/study';
 import { validateSessionInput } from '../utils/storage';
 import { StarRating } from './StarRating';
 
@@ -24,7 +24,7 @@ interface HistoryViewProps {
   onDeleteSession: (id: string) => void;
   onResetDemoData: () => void;
   onClearAllSessions: () => void;
-  onNavigate: (page: NavPage) => void;
+  onNavigate: (page: NavigationTarget) => void;
 }
 
 type DateQuickMode = 'all' | 'today' | 'week' | 'range';

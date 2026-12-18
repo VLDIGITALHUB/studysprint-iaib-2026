@@ -32,13 +32,27 @@ StudySprint solves this in one focused workspace by combining session logging, c
 5. **Weekly Goal & Analytics Dashboard (`Dashboard` & `Goals`)**
    - Configure weekly hour targets (`5–60` hours via slider, stepper, or quick presets), inspect circular progress rings, exact remaining minutes/hours, completion percentage, a rolling **last 7 days including today** study activity bar chart (`Hours` / `Sessions` toggle), subject distribution donut chart, subject-wise confidence overview, weakest-subject detection (transparently handling ties and insufficient single-subject data), and a cumulative weekly progress trajectory chart.
 6. **Smart Alerts (`Smart Alerts`)**
-   - Automatically generates and updates alerts for subjects neglected for `3+` days (with last-studied dates), weekly goal shortfalls with exact remaining minutes, weekly target completion achievements, upcoming exam date proximity reminders, study streak milestones, and low-confidence (`<= 2/5`) revision cues—with category filtering, dismiss/restore persistence, and one-click jump into a prefilled Study Tracker form.
+   - Standalone main navigation page that automatically generates and updates alerts for subjects neglected for `3+` days (with last-studied dates), weekly goal shortfalls with exact remaining minutes, weekly target completion achievements, upcoming exam date proximity reminders, pending/overdue/today revision reminders, study streak milestones, and low-confidence (`<= 2/5`) revision cues—with `All` / `Unread` filtering, `high` / `medium` / `positive` priority indicators, per-alert Read/Unread toggles, dismiss/restore persistence, and one-click jump into the relevant workspace or prefilled Study Tracker form.
 
-### Additional Productivity Tools
-- **Quick Sprint Focus Timer** on the Dashboard Hero (`25m`/`45m`/`60m` presets, start/pause, reset, subject selection, and direct session logging with double-save guard).
-- **Weekly Study Planner (`Weekly Planner`)** for scheduling Monday–Sunday study blocks by subject, topic, and planned minutes, filtering by weekday, toggling completion, and launching blocks straight into the Study Tracker.
-- **Exam Countdown** in the Goals view to track remaining days until an upcoming exam milestone and surface date-aware reminders.
-- **Study Streak Tracker** measuring consecutive daily study activity using local calendar dates.
+### Organized 7-Item Navigation & Productivity Workspaces
+1. **Dashboard (`Dashboard`)**: Synchronized interactive **Pomodoro Focus Timer** (Focus, Short Break, Long Break phases with custom intervals and automatic completion study log prompt), Today's study summary, total study hours, weekly goal progress, subject-wise overview, upcoming exams, upcoming revisions, recent achievements, profile completion/summary prompt, and quick actions.
+2. **Study (`Study`)** — tabbed workspace combining:
+   - **Study Tracker**: Session logging form, presets, recent log, and Subject Performance analytics.
+   - **Pomodoro Timer**: Full distraction-free focus countdown with custom focus/short/long break intervals, long-break cycle tracker, gentle Web Audio completion chime, and automatic study log prompt on completion.
+   - **Study History**: Searchable/filterable full session log, edit modal, and record delete/clear/reset controls.
+3. **Study Planner (`Study Planner`)** — tabbed workspace combining:
+   - **Goals**: Weekly target controls, progress ring, trajectory, exam milestone, and My Learning Goals.
+   - **Weekly Plan**: Monday–Sunday study block planner and Weekly Study Insights.
+   - **Exams**: Multi-exam countdown schedules, chronological ordering, approaching-soon highlights, and per-subject preparation tracking (`Not Started` / `In Progress` / `Completed`).
+   - **Revisions**: Spaced revision scheduler with topic/chapter tracking, target revision dates, `Pending` / `Completed` / `Overdue` filters, and List/Calendar views.
+4. **Progress & Insights (`Progress & Insights`)** — tabbed workspace combining:
+   - **Achievements**: Real-data streaks, interactive monthly activity calendar, and milestone badges.
+   - **Study Reports**: Weekly, Monthly, and Custom date-range study reports strictly from saved records with one-click client-side PDF report downloads (`Download PDF Report`).
+5. **Smart Alerts (`Smart Alerts`)**: Dedicated alerts hub (kept independent for immediate visibility of goal, exam, revision, and study reminders).
+6. **Personal Development (`Personal Development`)** — tabbed workspace combining:
+   - **Skills Development**: Reuses Student Profile skills alongside custom skills with status (`Not Started` / `In Progress` / `Completed`) and progress notes.
+   - **Daily Routine**: Daily water and sleep log tied to Student Profile wellness goals, kept strictly isolated from study performance scores.
+7. **Student Profile (`Student Profile`)**: Dedicated page for personalizing grade/class level, current/strong/to-improve subjects, weekly study goal, daily sleep/water targets, skills, career interests, and preferred learning style.
 
 ---
 
@@ -125,20 +139,38 @@ StudySprint's core analytics and validation helpers (`src/data/sampleStudyData.t
     ├── assets/
     │   └── images/              # Bundled static profile image asset
     ├── components/
-    │   ├── DashboardView.tsx    # Hero sprint timer, KPI cards, charts, and smart insights
-    │   ├── GoalsView.tsx        # Weekly goal controls, trajectory chart, and exam countdown
-    │   ├── HistoryView.tsx      # Searchable/filterable session history, edit modal, and delete
-    │   ├── Sidebar.tsx          # Desktop sidebar and responsive mobile drawer navigation
-    │   ├── SmartAlertsView.tsx  # Categorized study alerts with dismiss/restore controls
-    │   ├── StarRating.tsx       # Interactive & read-only 1–5 confidence star rating component
-    │   ├── StudyTrackerView.tsx # Study session logging form, duplicate guard, and recent log
-    │   ├── TopHeader.tsx        # Top header bar with page title, date, and non-PII workspace label
-    │   └── WeeklyPlannerView.tsx# Monday–Sunday study block planner and tracker launcher
+    │   ├── AchievementsView.tsx        # Real-data streaks, monthly activity calendar & badges
+    │   ├── DashboardView.tsx           # Hero sprint timer, KPI cards, charts, and smart insights
+    │   ├── ExamCountdownView.tsx       # Multi-exam countdown & per-subject preparation tracker
+    │   ├── GoalsView.tsx               # Weekly goal controls, trajectory chart, exam milestone & My Learning Goals
+    │   ├── HistoryView.tsx             # Searchable/filterable session history, edit modal, and delete
+    │   ├── MyLearningGoalsView.tsx       # Weekly profile goal progress + optional personal goals section
+    │   ├── PersonalDevelopmentView.tsx   # Combined Personal Development tabs (Skills Development, Daily Routine)
+    │   ├── PomodoroLogModal.tsx          # Automatic study log prompt modal on Pomodoro focus completion
+    │   ├── PomodoroTimerPanel.tsx        # Synchronized Pomodoro countdown & custom break interval settings
+    │   ├── ProgressInsightsView.tsx      # Combined Progress & Insights tabs (Achievements, Study Reports)
+    │   ├── RevisionPlannerView.tsx       # Spaced revision scheduler with List & Calendar views
+    │   ├── Sidebar.tsx                   # Collapsible 7-item desktop sidebar & responsive mobile drawer
+    │   ├── SkillsDevelopmentView.tsx     # Profile skills + custom skill status/progress tracking
+    │   ├── SmartAlertsView.tsx           # Standalone Smart Alerts page with read/unread & priority controls
+    │   ├── StarRating.tsx                # Interactive & read-only 1–5 confidence star rating component
+    │   ├── StudentProfileView.tsx        # Student Profile setup, editing, and local persistence
+    │   ├── StudyPlannerWorkspaceView.tsx # Combined Study Planner tabs (Goals, Weekly Plan, Exams, Revisions)
+    │   ├── StudyReportsView.tsx          # Weekly, Monthly, and Custom study reports & PDF download
+    │   ├── StudyTrackerView.tsx          # Session logging form, recent log & Subject Performance section
+    │   ├── StudyWorkspaceView.tsx        # Combined Study tabs (Study Tracker, Pomodoro Timer, Study History)
+    │   ├── SubjectPerformanceView.tsx    # Profile subjects study hours & chronological confidence trends
+    │   ├── TopHeader.tsx                 # Top header bar with workspace title/sub-tab, quick CTA & date
+    │   ├── WaterSleepLogView.tsx       # Daily water and sleep log kept separate from study scores
+    │   ├── WeeklyPlannerView.tsx         # Monday–Sunday study block planner & Weekly Study Insights section
+    │   └── WeeklyStudyInsightsView.tsx   # 7-day distribution, most-studied subject, and factual insights
     ├── data/
-    │   └── sampleStudyData.ts   # Initial demo datasets, local date helpers, and alert/streak analytics
+    │   └── sampleStudyData.ts   # Initial demo datasets, local date helpers, and alert/streak/report analytics
     ├── types/
     │   └── study.ts             # TypeScript interfaces and union types
     └── utils/
+        ├── pdfReport.ts         # Zero-dependency pure TypeScript PDF 1.4 report generator
+        ├── pomodoroAudio.ts     # Web Audio gentle chime for Pomodoro phase completions
         └── storage.ts           # Input validators and resilient localStorage persistence
 ```
 
@@ -153,8 +185,15 @@ StudySprint is a **100% client-side application**—no user accounts, backend se
 | `studysprint.sessions.v1` | Logged and demo study sessions (validated on read/write) |
 | `studysprint.weeklyGoalHours.v1` | Weekly study target in hours (`1–168`, UI range `5–60`) |
 | `studysprint.dismissedAlerts.v1` | Dismissed smart alert IDs |
-| `studysprint.preferences.v1` | Exam countdown title/date and sprint timer preset (`25`/`45`/`60` min) |
+| `studysprint.readAlerts.v1` | Read smart alert IDs for Read/Unread tracking |
+| `studysprint.preferences.v1` | Exam countdown title/date and custom Pomodoro focus, break, cycle & sound settings |
 | `studysprint.weeklyPlan.v1` | Weekly Planner study blocks, day assignments, and completion states |
+| `studysprint.studentProfile.v1` | Single-record Student Profile settings (grade, subjects, goals, skills, style) |
+| `studysprint.personalGoals.v1` | Optional personal learning goals alongside weekly study targets |
+| `studysprint.skillsProgress.v1` | Skills learning status (`Not Started` / `In Progress` / `Completed`) and notes |
+| `studysprint.waterSleepLogs.v1` | Daily water and sleep logs kept strictly separate from study scores |
+| `studysprint.exams.v1` | Multi-exam countdown schedules, descriptions, and per-subject preparation statuses |
+| `studysprint.revisions.v1` | Scheduled revision tasks, next revision dates, notes, and completion status |
 
 - **First-Run Seeding**: On initial load, StudySprint populates fictional sample sessions, weekly plan blocks, and an exam countdown milestone so analytics work immediately without collecting personal information.
 - **Corruption Recovery**: All `localStorage` loaders validate stored schemas and fall back gracefully to clean defaults if storage data is malformed or unavailable.

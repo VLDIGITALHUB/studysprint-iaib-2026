@@ -1,33 +1,65 @@
 import {
   AlertTriangle,
   ArrowRight,
+  Award,
   BookOpen,
   CalendarClock,
   CheckCircle2,
   Flame,
+  GraduationCap,
   Lightbulb,
-  Pause,
-  Play,
+  Pencil,
   Plus,
-  RotateCcw,
+  RefreshCw,
   Target,
   Timer,
   TrendingUp,
+  UserCircle2,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
+  calculateExamProgressPct,
   calculateWeeklyGoalStats,
+  evaluateAchievements,
+  formatDisplayDate,
   formatLocalDateISO,
+  getDaysDifferenceISO,
   getWeakestSubjectsAnalysis,
   SUBJECT_OPTIONS,
 } from '../data/sampleStudyData';
 import {
   DailyActivityPoint,
-  NavPage,
+  ExamItem,
+  NavigationTarget,
+  PomodoroPhase,
+  PomodoroSettings,
+  RevisionItem,
+  StudentProfile,
   StudySession,
   SubjectSummary,
 } from '../types/study';
+import { calculateStudentProfileCompletion } from '../utils/storage';
+import { PomodoroTimerPanel } from './PomodoroTimerPanel';
 import { StarRating } from './StarRating';
+
+export interface PomodoroControlProps {
+  phase: PomodoroPhase;
+  secondsLeft: number;
+  isRunning: boolean;
+  completedFocusCycles: number;
+  settings: PomodoroSettings;
+  subject: string;
+  topic: string;
+  statusBanner?: string;
+  onChangePhase: (phase: PomodoroPhase) => void;
+  onToggleRun: () => void;
+  onReset: () => void;
+  onSkipPhase: () => void;
+  onCompleteAndPromptLog: () => void;
+  onChangeSubject: (subject: string) => void;
+  onChangeTopic: (topic: string) => void;
+  onUpdateSettings: (partial: Partial<PomodoroSettings>) => void;
+}
 
 interface DashboardViewProps {
   sessions: StudySession[];
@@ -37,14 +69,14 @@ interface DashboardViewProps {
   weeklyCompletedHours: number;
   weeklyGoalHours: number;
   streak: number;
-  timerPresetMinutes: number;
-  onChangeTimerPreset: (minutes: number) => void;
+  studentProfile: StudentProfile;
+  exams: ExamItem[];
+  revisions: RevisionItem[];
+  pomodoro: PomodoroControlProps;
+  onSkipProfile: () => void;
   onQuickLogSession: (prefillSubject?: string, prefillTopic?: string) => void;
-  onAddQuickSession: (session: Omit<StudySession, 'id' | 'createdAt'>) => void;
-  onNavigate: (page: NavPage) => void;
+  onNavigate: (page: NavigationTarget) => void;
 }
-
-const TIMER_PRESETS = [25, 45, 60];
 
 export function DashboardView({
   sessions,
@@ -54,111 +86,85 @@ export function DashboardView({
   weeklyCompletedHours,
   weeklyGoalHours,
   streak,
-  timerPresetMinutes,
-  onChangeTimerPreset,
+  studentProfile,
+  exams,
+  revisions,
+  pomodoro,
+  onSkipProfile,
   onQuickLogSession,
-  onAddQuickSession,
   onNavigate,
 }: DashboardViewProps) {
   const [hoveredDay, setHoveredDay] = useState<string | null>(null);
   const [chartMetric, setChartMetric] = useState<'hours' | 'sessions'>('hours');
   const [hoveredSubject, setHoveredSubject] = useState<string | null>(null);
-  const lastSprintSaveAtRef = useRef<number>(0);
 
-  // Interactive Hero Sprint Timer state + tie-aware weakest subject analysis
   const studiedSubjects = subjectSummaries.filter((s) => s.sessionCount > 0);
   const weakestAnalysis = getWeakestSubjectsAnalysis(subjectSummaries);
   const weakestSubject = weakestAnalysis.weakestSubjects[0] ?? null;
 
-  const timerPresetMin = timerPresetMinutes;
-  const [secondsLeft, setSecondsLeft] = useState<number>(timerPresetMinutes * 60);
-  const [timerRunning, setTimerRunning] = useState<boolean>(false);
-  const [timerSubject, setTimerSubject] = useState<string>(
-    () => weakestSubject?.subject ?? SUBJECT_OPTIONS[0]
-  );
-  const [sprintSavedMsg, setSprintSavedMsg] = useState<string>('');
-
-  useEffect(() => {
-    setTimerRunning(false);
-    setSecondsLeft(timerPresetMinutes * 60);
-  }, [timerPresetMinutes]);
-
-  const hasTimerSubject =
-    SUBJECT_OPTIONS.includes(timerSubject) ||
-    subjectSummaries.some((s) => s.subject === timerSubject);
-
-  useEffect(() => {
-    if (!hasTimerSubject) {
-      setTimerSubject(weakestSubject?.subject ?? SUBJECT_OPTIONS[0]);
-    }
-  }, [hasTimerSubject, weakestSubject?.subject]);
-
-  useEffect(() => {
-    if (!timerRunning) return;
-    const id = window.setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          setTimerRunning(false);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, [timerRunning]);
-
-  const handleSelectPreset = (minutes: number) => {
-    setTimerRunning(false);
-    onChangeTimerPreset(minutes);
-    setSecondsLeft(minutes * 60);
-    setSprintSavedMsg('');
-  };
-
-  const handleResetTimer = () => {
-    setTimerRunning(false);
-    setSecondsLeft(timerPresetMin * 60);
-    setSprintSavedMsg('');
-  };
-
-  const handleSaveSprint = () => {
-    const now = Date.now();
-    if (now - lastSprintSaveAtRef.current < 3000) {
-      setSprintSavedMsg('Sprint already saved just now');
-      return;
-    }
-    const elapsedSeconds = timerPresetMin * 60 - secondsLeft;
-    const elapsedMin =
-      elapsedSeconds >= 60
-        ? Math.round(elapsedSeconds / 60)
-        : timerPresetMin;
-
-    lastSprintSaveAtRef.current = now;
-    onAddQuickSession({
-      date: formatLocalDateISO(new Date()),
-      subject: timerSubject,
-      topic: `Focused ${elapsedMin}-min Study Sprint`,
-      durationMinutes: Math.max(1, elapsedMin),
-      confidence: 4,
-      isSample: false,
-    });
-    setTimerRunning(false);
-    setSecondsLeft(timerPresetMin * 60);
-    setSprintSavedMsg(`Logged ${elapsedMin}m in ${timerSubject}`);
-  };
-
-  const totalTimerSeconds = timerPresetMin * 60;
-  const timerProgress =
-    totalTimerSeconds > 0
-      ? (totalTimerSeconds - secondsLeft) / totalTimerSeconds
-      : 0;
-  const timerMinsDisplay = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
-  const timerSecsDisplay = String(secondsLeft % 60).padStart(2, '0');
-
   // Core KPI Calculations (exact integer minute arithmetic)
+  const today = useMemo(() => new Date(), []);
+  const todayISO = useMemo(() => formatLocalDateISO(today), [today]);
+
+  const todaySessions = useMemo(
+    () => sessions.filter((s) => s.date === todayISO),
+    [sessions, todayISO]
+  );
+  const todayMinutes = useMemo(
+    () => todaySessions.reduce((acc, s) => acc + s.durationMinutes, 0),
+    [todaySessions]
+  );
+  const todayHours = (todayMinutes / 60).toFixed(1);
+
   const totalMinutes = sessions.reduce((acc, s) => acc + s.durationMinutes, 0);
   const totalHours = (totalMinutes / 60).toFixed(1);
   const avgSessionMinutes =
     sessions.length > 0 ? Math.round(totalMinutes / sessions.length) : 0;
+
+  const upcomingExams = useMemo(
+    () =>
+      exams
+        .map((exam) => ({
+          exam,
+          daysRemaining: getDaysDifferenceISO(exam.date, today) ?? 0,
+        }))
+        .filter((item) => item.daysRemaining >= 0)
+        .sort((a, b) => a.daysRemaining - b.daysRemaining)
+        .slice(0, 3),
+    [exams, today]
+  );
+
+  const upcomingRevisions = useMemo(
+    () =>
+      revisions
+        .filter((r) => r.status === 'Pending')
+        .sort((a, b) =>
+          a.nextRevisionDate === b.nextRevisionDate
+            ? a.createdAt - b.createdAt
+            : a.nextRevisionDate < b.nextRevisionDate
+            ? -1
+            : 1
+        )
+        .slice(0, 3),
+    [revisions]
+  );
+
+  const overdueRevisionsCount = useMemo(
+    () =>
+      revisions.filter(
+        (r) => r.status === 'Pending' && r.nextRevisionDate < todayISO
+      ).length,
+    [revisions, todayISO]
+  );
+
+  const allAchievements = useMemo(
+    () => evaluateAchievements(sessions, weeklyGoalHours, today),
+    [sessions, weeklyGoalHours, today]
+  );
+  const unlockedAchievements = useMemo(
+    () => allAchievements.filter((a) => a.unlocked),
+    [allAchievements]
+  );
 
   const goalStats = calculateWeeklyGoalStats(
     weeklyCompletedMinutes,
@@ -273,18 +279,159 @@ export function DashboardView({
     });
   }
 
+  // Profile-informed study suggestions (keeps calculations & health goals separate)
+  const profileCompletion = calculateStudentProfileCompletion(studentProfile);
+  if (studentProfile.improveSubjects.length > 0) {
+    const profileFocusSubject =
+      studentProfile.improveSubjects.find(
+        (subj) => !recommendations.some((r) => r.subject === subj)
+      ) ?? null;
+    if (profileFocusSubject) {
+      recommendations.push({
+        title: `Focus on ${profileFocusSubject}`,
+        detail: `Marked as a subject to improve in your Student Profile${
+          studentProfile.learningStyle
+            ? ` — suited for a ${studentProfile.learningStyle.toLowerCase()} session`
+            : ''
+        }.`,
+        subject: profileFocusSubject,
+      });
+    }
+  } else if (studentProfile.currentSubjects.length > 0) {
+    const unloggedProfileSubject = studentProfile.currentSubjects.find(
+      (subj) =>
+        !sessions.some((s) => s.subject.toLowerCase() === subj.toLowerCase()) &&
+        !recommendations.some((r) => r.subject === subj)
+    );
+    if (unloggedProfileSubject) {
+      recommendations.push({
+        title: `Start ${unloggedProfileSubject}`,
+        detail:
+          'Selected in your Student Profile with no logged sessions yet. Add a 45-minute starter block.',
+        subject: unloggedProfileSubject,
+      });
+    }
+  }
+
   // Mini radial arc for Card 3
   const miniRingR = 16;
   const miniRingC = 2 * Math.PI * miniRingR;
   const miniRingOffset = miniRingC - (goalPercentage / 100) * miniRingC;
 
-  // Timer ring geometry
-  const timerRingR = 54;
-  const timerRingC = 2 * Math.PI * timerRingR;
-  const timerRingOffset = timerRingC * (1 - timerProgress);
-
   return (
     <div className="space-y-8">
+      {/* Compact Student Profile Prompt or Summary Card */}
+      {!profileCompletion.isComplete && !studentProfile.skippedSetup ? (
+        <section
+          aria-label="Complete your student profile"
+          className="rounded-2xl liquid-glass-card px-5 py-4 sm:px-6 sm:py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+        >
+          <div className="flex items-start gap-3.5 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-white/85 border border-white shadow-xs flex items-center justify-center shrink-0 text-blue-600">
+              <UserCircle2 className="w-5 h-5" aria-hidden="true" />
+            </div>
+            <div className="min-w-0 space-y-1.5">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <h2 className="font-display text-base font-semibold text-slate-900">
+                  Complete Your Profile
+                </h2>
+                <span className="text-xs font-mono tabular-nums text-blue-700 font-semibold">
+                  {profileCompletion.percentage}% completed
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-600">
+                Personalize your learning experience by completing your student profile.
+              </p>
+              <div
+                className="h-1.5 w-48 max-w-full rounded-full bg-slate-900/[0.08] overflow-hidden"
+                role="progressbar"
+                aria-valuenow={profileCompletion.percentage}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label="Profile completion progress"
+              >
+                <div
+                  className="h-full rounded-full bg-blue-600 transition-all duration-300"
+                  style={{ width: `${profileCompletion.percentage}%` }}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={onSkipProfile}
+              className="min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-950 hover:bg-white/60 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              Skip for Now
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('profile')}
+              className="min-h-[40px] px-4 py-2 rounded-xl liquid-glass-btn-primary text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+            >
+              Complete Profile
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </section>
+      ) : profileCompletion.isComplete ? (
+        <section
+          aria-label="My student profile summary"
+          className="rounded-2xl liquid-glass-card px-5 py-4 sm:px-6 sm:py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+        >
+          <div className="flex items-start gap-3.5 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-white/85 border border-white shadow-xs flex items-center justify-center shrink-0 text-blue-600">
+              <GraduationCap className="w-5 h-5" aria-hidden="true" />
+            </div>
+            <div className="min-w-0 space-y-1">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                <h2 className="font-display text-base font-semibold text-slate-900">
+                  My Profile
+                </h2>
+                <span className="text-slate-400 text-xs" aria-hidden="true">
+                  ·
+                </span>
+                <span className="text-xs font-medium text-slate-800">
+                  {studentProfile.gradeLevel}
+                </span>
+                <span className="text-slate-400 text-xs" aria-hidden="true">
+                  ·
+                </span>
+                <span className="text-xs font-mono tabular-nums text-blue-700 font-semibold">
+                  {studentProfile.weeklyStudyGoalHours}h/wk goal
+                </span>
+                <span className="text-slate-400 text-xs" aria-hidden="true">
+                  ·
+                </span>
+                <span className="text-xs font-mono tabular-nums text-slate-600">
+                  {profileCompletion.percentage}% complete
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-600 truncate max-w-3xl">
+                <span className="font-medium text-slate-800">Subjects:</span>{' '}
+                {studentProfile.currentSubjects.slice(0, 4).join(', ')}
+                {studentProfile.currentSubjects.length > 4
+                  ? ` +${studentProfile.currentSubjects.length - 4} more`
+                  : ''}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => onNavigate('profile')}
+              className="min-h-[40px] px-4 py-2 rounded-xl liquid-glass-segment hover:bg-white/85 text-xs sm:text-sm font-semibold text-slate-800 hover:text-slate-950 inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+            >
+              <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+              Edit Profile
+            </button>
+          </div>
+        </section>
+      ) : null}
+
       {/* Hero Command Deck */}
       <section className="relative overflow-hidden rounded-3xl liquid-glass-hero p-6 sm:p-8 lg:p-9">
         <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -328,12 +475,12 @@ export function DashboardView({
               </span>
             </div>
 
-            {/* CTA Buttons */}
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            {/* Quick Actions */}
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <button
                 type="button"
                 onClick={() => onQuickLogSession()}
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl liquid-glass-btn-primary text-white text-sm font-semibold cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl liquid-glass-btn-primary text-white text-sm font-semibold cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
               >
                 <Plus className="w-4 h-4" aria-hidden="true" />
                 Log Study Session
@@ -341,160 +488,68 @@ export function DashboardView({
 
               <button
                 type="button"
+                onClick={() => onNavigate('pomodoro')}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl liquid-glass-segment hover:bg-white/80 hover:border-white text-slate-800 hover:text-slate-950 text-xs sm:text-sm font-medium transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+              >
+                <Timer className="w-4 h-4 text-blue-600" aria-hidden="true" />
+                Pomodoro
+              </button>
+
+              <button
+                type="button"
                 onClick={() => onNavigate('goals')}
-                className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl liquid-glass-segment hover:bg-white/80 hover:border-white text-slate-800 hover:text-slate-950 text-sm font-medium transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl liquid-glass-segment hover:bg-white/80 hover:border-white text-slate-800 hover:text-slate-950 text-xs sm:text-sm font-medium transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
               >
                 <Target className="w-4 h-4 text-slate-600" aria-hidden="true" />
-                Weekly Goal ({goalPercentage}%)
+                Goal ({goalPercentage}%)
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigate('revisions')}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl liquid-glass-segment hover:bg-white/80 hover:border-white text-slate-800 hover:text-slate-950 text-xs sm:text-sm font-medium transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+              >
+                <RefreshCw className="w-3.5 h-3.5 text-slate-600" aria-hidden="true" />
+                Revisions
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigate('reports')}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl liquid-glass-segment hover:bg-white/80 hover:border-white text-slate-800 hover:text-slate-950 text-xs sm:text-sm font-medium transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+              >
+                <TrendingUp className="w-3.5 h-3.5 text-slate-600" aria-hidden="true" />
+                Reports
               </button>
             </div>
           </div>
 
-          {/* Right Hero Column: Interactive Live Sprint Focus Timer */}
-          <div className="lg:col-span-5 lg:border-l lg:border-slate-900/[0.08] lg:pl-8 flex flex-col justify-between gap-4">
-            <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-2 text-xs font-semibold text-slate-800">
-                <Timer className="w-4 h-4 text-blue-600" aria-hidden="true" />
-                Quick Sprint Timer
-              </span>
-              <div className="flex items-center gap-1">
-                {TIMER_PRESETS.map((min) => (
-                  <button
-                    key={min}
-                    type="button"
-                    onClick={() => handleSelectPreset(min)}
-                    className={`px-2 py-1 rounded-lg text-xs font-mono tabular-nums transition-colors cursor-pointer ${
-                      timerPresetMin === min
-                        ? 'bg-white/90 text-slate-900 border border-white shadow-[0_2px_6px_-2px_rgba(15,23,42,0.12)] font-semibold'
-                        : 'text-slate-600 hover:text-slate-900 border border-transparent hover:bg-white/50'
-                    }`}
-                  >
-                    {min}m
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex items-center gap-5">
-              {/* Circular Timer SVG */}
-              <div className="relative w-28 h-28 shrink-0 flex items-center justify-center">
-                <svg viewBox="0 0 128 128" className="w-full h-full -rotate-90">
-                  <defs>
-                    <linearGradient
-                      id="heroTimerGrad"
-                      x1="0%"
-                      y1="0%"
-                      x2="100%"
-                      y2="100%"
-                    >
-                      <stop offset="0%" stopColor="#2563EB" />
-                      <stop offset="100%" stopColor="#0EA5E9" />
-                    </linearGradient>
-                  </defs>
-                  <circle
-                    cx="64"
-                    cy="64"
-                    r={timerRingR}
-                    fill="none"
-                    stroke="rgba(15, 23, 42, 0.08)"
-                    strokeWidth="8"
-                  />
-                  <circle
-                    cx="64"
-                    cy="64"
-                    r={timerRingR}
-                    fill="none"
-                    stroke="url(#heroTimerGrad)"
-                    strokeWidth="8"
-                    strokeLinecap="round"
-                    strokeDasharray={timerRingC}
-                    strokeDashoffset={timerRingOffset}
-                    className="transition-all duration-300"
-                  />
-                </svg>
-                <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="font-mono text-xl font-bold text-slate-900 tabular-nums tracking-tight">
-                    {timerMinsDisplay}:{timerSecsDisplay}
-                  </span>
-                  <span className="text-[10px] text-slate-600 mt-0.5">
-                    {timerRunning ? 'Focusing' : 'Ready'}
-                  </span>
-                </div>
-              </div>
-
-              {/* Timer Subject & Controls */}
-              <div className="flex-1 min-w-0 space-y-3">
-                <div>
-                  <label htmlFor="hero-timer-subject" className="sr-only">
-                    Focus sprint subject
-                  </label>
-                  <select
-                    id="hero-timer-subject"
-                    value={timerSubject}
-                    onChange={(e) => setTimerSubject(e.target.value)}
-                    className="w-full h-9 px-2.5 rounded-xl liquid-glass-input text-xs text-slate-900 focus:outline-none focus:border-slate-400"
-                  >
-                    {Array.from(
-                      new Set([
-                        ...SUBJECT_OPTIONS,
-                        ...subjectSummaries.map((s) => s.subject),
-                      ])
-                    ).map((subj) => (
-                      <option key={subj} value={subj} className="bg-white text-slate-900">
-                        {subj}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSprintSavedMsg('');
-                      setTimerRunning((r) => !r);
-                    }}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-xl bg-white/85 hover:bg-white border border-white shadow-[0_3px_10px_-3px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,1)] text-xs font-semibold text-slate-900 transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    {timerRunning ? (
-                      <>
-                        <Pause className="w-3.5 h-3.5" aria-hidden="true" />
-                        Pause
-                      </>
-                    ) : (
-                      <>
-                        <Play className="w-3.5 h-3.5" aria-hidden="true" />
-                        Start
-                      </>
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleResetTimer}
-                    aria-label="Reset sprint timer"
-                    className="h-9 w-9 inline-flex items-center justify-center rounded-xl liquid-glass-segment text-slate-600 hover:text-slate-900 hover:bg-white/80 transition-colors cursor-pointer shrink-0"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleSaveSprint}
-                    title="Complete and log this sprint block"
-                    className="h-9 px-3 rounded-xl liquid-glass-segment text-xs font-medium text-slate-800 hover:text-slate-950 hover:bg-white/80 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                  >
-                    Save
-                  </button>
-                </div>
-
-                {sprintSavedMsg && (
-                  <p className="text-[11px] text-emerald-700 font-medium truncate">
-                    {sprintSavedMsg}
-                  </p>
-                )}
-              </div>
-            </div>
+          {/* Right Hero Column: Synchronized Interactive Pomodoro Focus Timer */}
+          <div className="lg:col-span-5 lg:border-l lg:border-slate-900/[0.08] lg:pl-8">
+            <PomodoroTimerPanel
+              variant="compact"
+              phase={pomodoro.phase}
+              secondsLeft={pomodoro.secondsLeft}
+              isRunning={pomodoro.isRunning}
+              completedFocusCycles={pomodoro.completedFocusCycles}
+              settings={pomodoro.settings}
+              subject={pomodoro.subject}
+              topic={pomodoro.topic}
+              availableSubjects={[
+                ...studentProfile.currentSubjects,
+                ...subjectSummaries.map((s) => s.subject),
+                ...SUBJECT_OPTIONS,
+              ]}
+              statusBanner={pomodoro.statusBanner}
+              onChangePhase={pomodoro.onChangePhase}
+              onToggleRun={pomodoro.onToggleRun}
+              onReset={pomodoro.onReset}
+              onSkipPhase={pomodoro.onSkipPhase}
+              onCompleteAndPromptLog={pomodoro.onCompleteAndPromptLog}
+              onChangeSubject={pomodoro.onChangeSubject}
+              onChangeTopic={pomodoro.onChangeTopic}
+              onUpdateSettings={pomodoro.onUpdateSettings}
+            />
           </div>
         </div>
       </section>
@@ -544,22 +599,22 @@ export function DashboardView({
             </div>
           </div>
 
-          {/* Card 2: Study Sessions + Subject Distribution Strip */}
+          {/* Card 2: Today's Study Summary + Session Count */}
           <div className="rounded-2xl liquid-glass-card liquid-glass-card-3d p-5 flex flex-col justify-between gap-3">
             <div className="flex items-center justify-between text-slate-600">
-              <span className="text-xs font-medium">Study Sessions</span>
+              <span className="text-xs font-medium">Today&apos;s Study</span>
               <BookOpen className="w-4 h-4 text-slate-500" aria-hidden="true" />
             </div>
 
             <div>
               <div className="font-display text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums">
-                {sessions.length}{' '}
-                <span className="text-sm font-medium text-slate-600">sessions</span>
+                {todayHours}{' '}
+                <span className="text-sm font-medium text-slate-600">hrs</span>
               </div>
               <p className="mt-1.5 text-xs text-slate-600 tabular-nums">
-                {sessions.length > 0
-                  ? `Avg ${avgSessionMinutes} min per session`
-                  : 'Log your first session'}
+                {todaySessions.length}{' '}
+                {todaySessions.length === 1 ? 'session' : 'sessions'} today ·{' '}
+                {sessions.length} total (avg {avgSessionMinutes}m)
               </p>
             </div>
 
@@ -931,6 +986,214 @@ export function DashboardView({
               </div>
             </div>
           )}
+        </div>
+      </section>
+
+      {/* Upcoming Exams, Upcoming Revisions & Recent Achievements */}
+      <section
+        aria-label="Upcoming schedule and achievements"
+        className="grid grid-cols-1 lg:grid-cols-3 gap-5"
+      >
+        {/* Upcoming Exams */}
+        <div className="rounded-2xl liquid-glass-card p-5 sm:p-6 flex flex-col justify-between gap-4">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="font-display text-base font-semibold text-slate-900 inline-flex items-center gap-2">
+                <CalendarClock
+                  className="w-4 h-4 text-blue-600"
+                  aria-hidden="true"
+                />
+                Upcoming Exams
+              </h3>
+              <span className="text-xs font-mono tabular-nums text-slate-600">
+                {upcomingExams.length} scheduled
+              </span>
+            </div>
+
+            {upcomingExams.length === 0 ? (
+              <p className="text-xs text-slate-600 leading-relaxed py-2">
+                No upcoming exams added yet. Add exam dates and subject prep
+                checklists in Study Planner.
+              </p>
+            ) : (
+              <div className="divide-y divide-slate-900/[0.08]">
+                {upcomingExams.map(({ exam, daysRemaining }) => {
+                  const pct = calculateExamProgressPct(exam);
+                  return (
+                    <div
+                      key={exam.id}
+                      className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-sm font-medium text-slate-900 truncate">
+                          {exam.name}
+                        </div>
+                        <div className="text-xs text-slate-600 tabular-nums">
+                          {formatDisplayDate(exam.date)} · {pct}% prep
+                        </div>
+                      </div>
+                      <span
+                        className={`text-xs font-mono font-semibold tabular-nums shrink-0 ${
+                          daysRemaining <= 7 ? 'text-amber-700' : 'text-blue-700'
+                        }`}
+                      >
+                        {daysRemaining === 0 ? 'Today' : `${daysRemaining}d`}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <div className="pt-2 border-t border-slate-900/[0.08] flex justify-end">
+            <button
+              type="button"
+              onClick={() => onNavigate('exams')}
+              className="text-xs font-semibold text-slate-800 hover:text-blue-600 inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
+            >
+              Manage exams
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+        {/* Upcoming Revisions */}
+        <div className="rounded-2xl liquid-glass-card p-5 sm:p-6 flex flex-col justify-between gap-4">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="font-display text-base font-semibold text-slate-900 inline-flex items-center gap-2">
+                <RefreshCw
+                  className="w-4 h-4 text-blue-600"
+                  aria-hidden="true"
+                />
+                Upcoming Revisions
+              </h3>
+              <span
+                className={`text-xs font-mono tabular-nums ${
+                  overdueRevisionsCount > 0
+                    ? 'text-rose-700 font-semibold'
+                    : 'text-slate-600'
+                }`}
+              >
+                {overdueRevisionsCount > 0
+                  ? `${overdueRevisionsCount} overdue`
+                  : `${upcomingRevisions.length} pending`}
+              </span>
+            </div>
+
+            {upcomingRevisions.length === 0 ? (
+              <p className="text-xs text-slate-600 leading-relaxed py-2">
+                No pending revisions scheduled. Plan topic revisions to retain
+                challenging concepts before exams.
+              </p>
+            ) : (
+              <div className="divide-y divide-slate-900/[0.08]">
+                {upcomingRevisions.map((item) => {
+                  const isOverdue = item.nextRevisionDate < todayISO;
+                  const isToday = item.nextRevisionDate === todayISO;
+                  return (
+                    <div
+                      key={item.id}
+                      className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-sm font-medium text-slate-900 truncate">
+                          {item.topic}
+                        </div>
+                        <div className="text-xs text-slate-600 truncate">
+                          {item.subject}
+                        </div>
+                      </div>
+                      <span
+                        className={`text-xs font-mono tabular-nums shrink-0 ${
+                          isOverdue
+                            ? 'text-rose-700 font-semibold'
+                            : isToday
+                            ? 'text-amber-700 font-semibold'
+                            : 'text-slate-700'
+                        }`}
+                      >
+                        {isOverdue
+                          ? 'Overdue'
+                          : isToday
+                          ? 'Today'
+                          : formatDisplayDate(item.nextRevisionDate)}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <div className="pt-2 border-t border-slate-900/[0.08] flex justify-end">
+            <button
+              type="button"
+              onClick={() => onNavigate('revisions')}
+              className="text-xs font-semibold text-slate-800 hover:text-blue-600 inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
+            >
+              Open revision planner
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+        {/* Recent Achievements */}
+        <div className="rounded-2xl liquid-glass-card p-5 sm:p-6 flex flex-col justify-between gap-4">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="font-display text-base font-semibold text-slate-900 inline-flex items-center gap-2">
+                <Award
+                  className="w-4 h-4 text-emerald-600"
+                  aria-hidden="true"
+                />
+                Recent Achievements
+              </h3>
+              <span className="text-xs font-mono tabular-nums text-slate-600">
+                {unlockedAchievements.length} / {allAchievements.length}
+              </span>
+            </div>
+
+            {unlockedAchievements.length === 0 ? (
+              <p className="text-xs text-slate-600 leading-relaxed py-2">
+                Log your first valid study session to start unlocking milestone
+                badges.
+              </p>
+            ) : (
+              <div className="divide-y divide-slate-900/[0.08]">
+                {unlockedAchievements.slice(0, 3).map((ach) => (
+                  <div
+                    key={ach.id}
+                    className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-sm font-medium text-slate-900 truncate">
+                        {ach.title}
+                      </div>
+                      <div className="text-xs text-slate-600 truncate">
+                        {ach.progressText}
+                      </div>
+                    </div>
+                    <span className="text-xs font-semibold text-emerald-700 shrink-0">
+                      Unlocked
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="pt-2 border-t border-slate-900/[0.08] flex justify-end">
+            <button
+              type="button"
+              onClick={() => onNavigate('achievements')}
+              className="text-xs font-semibold text-slate-800 hover:text-blue-600 inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
+            >
+              View achievements
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </section>
 
